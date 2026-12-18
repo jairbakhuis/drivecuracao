@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Wordmark } from "./Brand";
+import { handleRepeatedRentalPartnersClick, RENTAL_PARTNERS_PATH, scrollToRentalPartners } from "../partnerNavigation";
 
 const WHATSAPP = "https://wa.me/59995262538?text=Hi%2C%20I%27m%20interested%20in%20renting%20a%20car%20in%20Cura%C3%A7ao";
 
@@ -34,17 +35,52 @@ export function useReveal() {
 export default function Layout({ children, onHero = false }: { children: React.ReactNode; onHero?: boolean }) {
   const scrolled = useScrolled();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { pathname } = useLocation();
+  const navLinksRef = useRef<HTMLDivElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const { pathname, hash } = useLocation();
 
-  useEffect(() => { setMenuOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  const toggleMenu = () => {
+    const nextOpen = !menuOpen;
+    setMenuOpen(nextOpen);
+    if (nextOpen) {
+      window.requestAnimationFrame(() => navLinksRef.current?.querySelector<HTMLAnchorElement>("a")?.focus());
+    } else {
+      menuToggleRef.current?.focus();
+    }
+  };
 
   return (
     <>
       <nav className={`nav${scrolled ? " scrolled" : ""}${onHero ? " on-hero" : " scrolled"}`}>
         <div className="container nav-inner">
           <Link to="/" aria-label="Drive Curaçao home"><Wordmark /></Link>
-          <div id="primary-navigation" className={`nav-links${menuOpen ? " open" : ""}`}>
+          <div
+            ref={navLinksRef}
+            id="primary-navigation"
+            className={`nav-links${menuOpen ? " open" : ""}`}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menuOpen) {
+                event.preventDefault();
+                setMenuOpen(false);
+                menuToggleRef.current?.focus();
+              }
+            }}
+          >
             <NavLink to="/cars">Browse cars</NavLink>
+            <Link
+              to={RENTAL_PARTNERS_PATH}
+              onClick={(event) => {
+                setMenuOpen(false);
+                handleRepeatedRentalPartnersClick(pathname, hash, event, scrollToRentalPartners);
+              }}
+            >
+              Rental Partners
+            </Link>
             <NavLink to="/how-it-works">How it works</NavLink>
             <NavLink to="/about">About</NavLink>
             <NavLink to="/faq">FAQ</NavLink>
@@ -52,12 +88,13 @@ export default function Layout({ children, onHero = false }: { children: React.R
             <a className="btn btn-coral nav-cta" href={WHATSAPP} target="_blank" rel="noreferrer">Get help</a>
           </div>
           <button
+            ref={menuToggleRef}
             className="nav-mobile-toggle"
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-controls="primary-navigation"
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={toggleMenu}
           >
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
