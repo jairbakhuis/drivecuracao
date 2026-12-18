@@ -181,7 +181,9 @@ export default function Cars() {
                 <div className="state-msg card no-cars-state">
                   <h3>Looking for more rental options?</h3>
                   <p>No marketplace cars are available for these dates. Try different dates, or message us on WhatsApp and we'll help you find one.</p>
-                  <Link className="btn btn-ghost" to={RENTAL_PARTNERS_PATH}>Explore Our Rental Partners</Link>
+                  <Link className="btn btn-partner" to={RENTAL_PARTNERS_PATH}>
+                    Explore Our Rental Partners <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
               )}
 

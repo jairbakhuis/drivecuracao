@@ -93,6 +93,9 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 .btn-teal:hover { transform: translate(-1px, -2px); box-shadow: 7px 9px 0 var(--edge); }
 .btn-dark { background: var(--ink); color: #fff; }
 .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn.btn-partner { background: rgba(28,125,111,0.08); border-color: var(--teal); color: var(--ink); }
+.btn.btn-partner:hover { background: rgba(28,125,111,0.15); }
+.btn-partner span { color: var(--teal); font-size: 1.15em; line-height: 1; }
 .btn-ghost-light { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.35); color: #fff; }
 .btn-ghost-light:hover { background: rgba(255,255,255,0.18); }
 .btn-block { width: 100%; padding: 15px; font-size: 16.5px; }
@@ -307,6 +310,7 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 @media (max-width: 620px) {
   .rental-partners-section { padding: 52px 0; }
   .rental-partners-section .section-head { margin-bottom: 24px; }
+  .hero-partner-cta .btn-partner, .no-cars-state .btn-partner { width: 100%; }
 }
 .cat-card {
   background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--radius);

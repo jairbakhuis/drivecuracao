@@ -109,11 +109,11 @@ export default function Home() {
             <p className="search-note"><IconShield size={14} /> Free to search · {rentalDays} day{rentalDays !== 1 ? "s" : ""} selected · marketplace bookings are paid at pickup</p>
             <div className="hero-partner-cta">
               <Link
-                className="btn btn-ghost"
+                className="btn btn-partner"
                 to={RENTAL_PARTNERS_PATH}
                 onClick={(event) => handleRepeatedRentalPartnersClick(pathname, hash, event, scrollToRentalPartners)}
               >
-                Explore Our Rental Partners
+                Explore Our Rental Partners <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>

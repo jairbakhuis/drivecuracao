@@ -24,10 +24,14 @@ export function scrollToRentalPartnersElements(
 export function handleRepeatedRentalPartnersClick(
   pathname: string,
   hash: string,
-  event: Pick<MouseEvent, "preventDefault">,
+  event: Pick<MouseEvent, "preventDefault"> & Partial<Pick<MouseEvent, "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">>,
   scroll: () => boolean,
 ): boolean {
-  if (!isRentalPartnersLocation(pathname, hash)) return false;
+  if (
+    !isRentalPartnersLocation(pathname, hash) ||
+    (event.button !== undefined && event.button !== 0) ||
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+  ) return false;
   event.preventDefault();
   scroll();
   return true;

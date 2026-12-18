@@ -116,6 +116,25 @@ test("repeated partner navigation at the current hash scrolls instead of doing n
   assert.equal(otherRouteHandled, false);
   assert.equal(otherRoutePrevented, false);
   assert.equal(scrollCount, 1);
+
+  for (const modifiers of [
+    { ctrlKey: true },
+    { metaKey: true },
+    { shiftKey: true },
+    { altKey: true },
+    { button: 1 },
+  ]) {
+    let modifiedClickPrevented = false;
+    const modifiedClickHandled = handleRepeatedRentalPartnersClick(
+      "/",
+      "#rental-partners",
+      { preventDefault: () => { modifiedClickPrevented = true; }, ...modifiers },
+      () => { scrollCount += 1; return true; },
+    );
+    assert.equal(modifiedClickHandled, false);
+    assert.equal(modifiedClickPrevented, false);
+    assert.equal(scrollCount, 1);
+  }
 });
 
 test("live marketplace category requests keep the existing API contract", async () => {
