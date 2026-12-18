@@ -79,8 +79,9 @@ function Footer() {
           <div className="footer-about">
             <Wordmark light />
             <p>
-              The easy way to rent a car in Curaçao. One place to compare and book from trusted local
-              rental companies — transparent prices, pay at pickup.
+              Explore live marketplace categories from local rental companies or follow clearly marked
+              partner links to book on their own websites. Marketplace requests are paid directly to the
+              rental company at pickup.
             </p>
           </div>
           <div>
@@ -106,7 +107,7 @@ function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Drive Curaçao. All cars provided by licensed local rental companies.</span>
+          <span>© {new Date().getFullYear()} Drive Curaçao. Live inventory comes from participating local rental companies; external affiliate links are booked on partner websites.</span>
           <span>Made in Curaçao</span>
         </div>
       </div>

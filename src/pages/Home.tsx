@@ -5,6 +5,7 @@ import { CarIllustration } from "../components/Brand";
 import CategoryImage from "../components/CategoryImage";
 import { SpecsRow, RatingBadge } from "../components/CategoryCard";
 import Marquee from "../components/Marquee";
+import RentalPartners from "../components/RentalPartners";
 import { CategoryOffer, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES, listCategories, groupOffers, ratingFor, carTier, displayPrice } from "../api";
 import { todayPlus, daysBetween, FAQS } from "../utils";
 import { IconPin, IconCalendar, IconShield, IconTag, IconChat, IconGlobe, Stars } from "../components/Icons";
@@ -61,12 +62,12 @@ export default function Home() {
             <span className="hero-badge"><IconPin size={15} /> Local rental cars · Willemstad &amp; island-wide</span>
             <h1 className="poster hero-poster">Your island,<br />your wheels.</h1>
             <p className="lead">
-              Rent a car from trusted local companies and explore Curaçao at your own pace.
-              Transparent prices, free cancellation, pay at pickup.
+              Browse live cars from trusted local companies and explore Curaçao at your own pace.
+              Marketplace bookings have transparent prices, free cancellation before pickup, and payment at pickup.
             </p>
             <div className="hero-stickers">
-              <span className="sticker s-gold tilt-l"><Check /> Pay at pickup</span>
-              <span className="sticker tilt-r">Free cancellation</span>
+              <span className="sticker s-gold tilt-l"><Check /> Marketplace: pay at pickup</span>
+              <span className="sticker tilt-r">Free marketplace cancellation</span>
               <span className="sticker s-sky tilt-l">Local companies</span>
             </div>
           </div>
@@ -93,7 +94,7 @@ export default function Home() {
                 Search cars
               </button>
             </div>
-            <p className="search-note"><IconShield size={14} /> Free to search · {rentalDays} day{rentalDays !== 1 ? "s" : ""} selected · you only pay the rental company at pickup</p>
+            <p className="search-note"><IconShield size={14} /> Free to search · {rentalDays} day{rentalDays !== 1 ? "s" : ""} selected · marketplace bookings are paid at pickup</p>
           </div>
         </div>
         <svg className="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
@@ -102,14 +103,14 @@ export default function Home() {
       </header>
 
       {/* MARQUEE TICKER */}
-      <Marquee items={["Pay at pickup", "Free cancellation", "Licensed local companies", "No prepayment", "No hidden fees", "EN · NL · Papiamentu", "WhatsApp support"]} />
+      <Marquee items={["Marketplace: pay at pickup", "Free cancellation on marketplace bookings", "Licensed local companies", "No marketplace prepayment", "No hidden marketplace fees", "EN · NL · Papiamentu", "WhatsApp support"]} />
 
       {/* TRUST BAR */}
       <section className="trustbar">
         <div className="container trustbar-inner">
           <div className="trust-item"><span className="n">100%</span><span className="l">Licensed local partners</span></div>
           <div className="trust-sep" />
-          <div className="trust-item"><span className="n">0</span><span className="l">Prepayment — pay at pickup</span></div>
+          <div className="trust-item"><span className="n">0</span><span className="l">Marketplace prepayment</span></div>
           <div className="trust-sep" />
           <div className="trust-item"><span className="n">3</span><span className="l">Languages: EN · NL · PAP</span></div>
           <div className="trust-sep" />
@@ -123,13 +124,13 @@ export default function Home() {
           <div className="container">
             <div className="section-head reveal">
               <span className="eyebrow">How it works</span>
-              <h2>Book a car in three easy steps</h2>
-              <p>No account, no prepayment. From search to keys in your hand.</p>
+              <h2>Book through the marketplace in three easy steps</h2>
+              <p>Marketplace requests need no account or prepayment. From search to keys in your hand.</p>
             </div>
             <div className="steps">
-              <div className="step reveal"><div className="num">1</div><h3>Search your dates</h3><p>Tell us when you land and leave. We show cars available from local companies across Curaçao.</p></div>
+              <div className="step reveal"><div className="num">1</div><h3>Search your dates</h3><p>Tell us when you land and leave. We show live marketplace cars from local companies across Curaçao.</p></div>
               <div className="step reveal"><div className="num">2</div><h3>Request a category</h3><p>Pick the type of car you want — economy, automatic, SUV — and send a free request in under a minute.</p></div>
-              <div className="step reveal"><div className="num">3</div><h3>Pick up &amp; drive</h3><p>The rental company confirms, meets you at pickup, and you pay them directly. Enjoy the island!</p></div>
+              <div className="step reveal"><div className="num">3</div><h3>Pick up &amp; drive</h3><p>For marketplace bookings, the rental company confirms, meets you at pickup, and collects payment there. Enjoy the island!</p></div>
             </div>
           </div>
         </section>
@@ -143,8 +144,8 @@ export default function Home() {
             </div>
             <div className="why">
               <div className="benefit reveal"><div className="ic"><IconGlobe /></div><div><h3>One island, one place</h3><p>Compare cars from many local companies side by side instead of calling around.</p></div></div>
-              <div className="benefit reveal"><div className="ic"><IconTag /></div><div><h3>No prepayment</h3><p>Pay the rental company at pickup on their normal terms. We never charge your card.</p></div></div>
-              <div className="benefit reveal"><div className="ic"><IconShield /></div><div><h3>Honest prices</h3><p>Clear per-day pricing with no hidden booking fees added on top.</p></div></div>
+              <div className="benefit reveal"><div className="ic"><IconTag /></div><div><h3>No marketplace prepayment</h3><p>For marketplace bookings, pay the rental company at pickup on its terms. Drive Curaçao does not collect payment; external partner bookings follow the partner’s payment terms.</p></div></div>
+              <div className="benefit reveal"><div className="ic"><IconShield /></div><div><h3>Honest marketplace prices</h3><p>See clear per-day prices for live marketplace cars. External partners set their own prices and fees.</p></div></div>
               <div className="benefit reveal"><div className="ic"><IconChat /></div><div><h3>Real local help</h3><p>Message us on WhatsApp in English, Dutch or Papiamentu and get a fast, human answer.</p></div></div>
             </div>
           </div>
@@ -156,8 +157,8 @@ export default function Home() {
             <div className="section-head reveal">
               <span className="eyebrow">Popular cars</span>
               <h2>Choose your ride</h2>
-              <p>From nippy economy runabouts to family SUVs — book a category, get that car or similar.</p>
-              <p className="currency-disclaimer">Converted prices are estimates; final payment is in the rental company’s currency at pickup.</p>
+              <p>Browse live marketplace cars from nippy economy runabouts to family SUVs — request a category, then the rental company confirms the car.</p>
+              <p className="currency-disclaimer">For marketplace listings, converted prices are estimates; final payment is in the rental company’s currency at pickup. External partner prices and terms are separate.</p>
             </div>
             <div className="cats">
               {popular ? (
@@ -211,6 +212,8 @@ export default function Home() {
           </div>
         </section>
 
+        <RentalPartners />
+
         {/* LOCAL SPLIT */}
         <section className="section" style={{ background: "var(--sand-2)" }}>
           <div className="container split">
@@ -221,15 +224,15 @@ export default function Home() {
               <span className="eyebrow">Proudly local</span>
               <h2>Built in Curaçao, for Curaçao</h2>
               <p>
-                Drive Curaçao isn't a faceless global booking site. We partner with the island's own
-                licensed rental companies — the people who actually meet you at pickup and know the best
+                Drive Curaçao isn't a faceless global booking site. Our live marketplace connects visitors
+                with licensed local rental companies — the people who meet you at pickup and know the best
                 road to Playa Kenepa.
               </p>
               <ul className="list">
-                <li><Check /> Prices in guilders (ƒ) or dollars — your choice</li>
+                <li><Check /> Live marketplace prices in guilders (XCG) or dollars</li>
                 <li><Check /> Support in Nederlands, English &amp; Papiamentu</li>
-                <li><Check /> Every partner is a licensed local business</li>
-                <li><Check /> Your money stays on the island</li>
+                <li><Check /> Every live marketplace partner is a licensed local business</li>
+                <li><Check /> Marketplace payment goes directly to the rental company at pickup</li>
               </ul>
               <Link className="btn btn-teal btn-lg" to="/about" style={{ marginTop: 22 }}>Our story</Link>
             </div>
@@ -245,7 +248,7 @@ export default function Home() {
               <p>Helpful pages for popular searches, pickup plans, and budget-friendly rental choices.</p>
             </div>
             <div className="quotes">
-              <Link className="quote reveal" to="/auto-huren-curacao"><h3>Auto huren Curaçao</h3><p>Dutch guide for renting a car locally with no prepayment.</p></Link>
+              <Link className="quote reveal" to="/auto-huren-curacao"><h3>Auto huren Curaçao</h3><p>Dutch guide to marketplace car rentals with no prepayment.</p></Link>
               <Link className="quote reveal" to="/car-rental-curacao-airport"><h3>Curaçao airport car rental</h3><p>Request airport pickup for Hato International Airport arrivals.</p></Link>
               <Link className="quote reveal" to="/cheap-car-rental-curacao"><h3>Cheap car rental Curaçao</h3><p>Compare affordable categories and keep your island transport cost lower.</p></Link>
             </div>
@@ -259,7 +262,7 @@ export default function Home() {
         <section className="section">
           <div className="container">
             <div className="section-head reveal">
-              <span className="eyebrow">Loved by visitors</span>
+              <span className="eyebrow">Marketplace booking reviews</span>
               <h2>What travelers say</h2>
             </div>
             <div className="quotes">
@@ -295,7 +298,7 @@ export default function Home() {
         <div className="container">
           <span className="sticker s-gold tilt-l" style={{ marginBottom: 20 }}>Free to search</span>
           <h2 className="poster cta-poster">More island,<br />less hassle.</h2>
-          <p>Request your rental car in under a minute. No account, no prepayment — you pay the local company at pickup.</p>
+          <p>Request a live marketplace car in under a minute. No account or prepayment for marketplace requests; you pay the local company at pickup. External partner bookings follow the partner’s payment terms.</p>
           <div className="btns">
             <button className="btn btn-quick btn-lg" onClick={search}>Search cars</button>
             <a className="btn btn-dark btn-lg" href={WHATSAPP} target="_blank" rel="noreferrer">Chat on WhatsApp</a>

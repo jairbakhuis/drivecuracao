@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, todayPlus } from "../src/utils.ts";
-import { DISPLAY_CURRENCIES, displayPrice, formatPrice } from "../src/api.ts";
+import { createBooking, DISPLAY_CURRENCIES, displayPrice, formatPrice, listCategories } from "../src/api.ts";
+import { RENTAL_PARTNERS } from "../src/data/rentalPartners.ts";
 
 test("calendar arithmetic stays on the intended date across leap days", () => {
   assert.equal(addCalendarDays("2028-02-28", 1), "2028-02-29");
@@ -43,4 +44,81 @@ test("display currencies use XCG for the Caribbean guilder and format it unambig
   assert.equal(formatPrice(25, "XCG"), "XCG 25.00");
   assert.equal(displayPrice(50, "USD", "XCG"), "XCG 89.50");
   assert.equal(displayPrice(50, "ANG", "XCG"), "XCG 50.00");
+});
+
+test("affiliate partners use unique IDs, HTTPS, and the exact Great Value DCCX URL", () => {
+  const ids = RENTAL_PARTNERS.map((partner) => partner.id);
+  assert.ok(RENTAL_PARTNERS.length > 0);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const partner of RENTAL_PARTNERS) {
+    assert.equal(partner.type, "external-affiliate");
+    assert.ok(partner.referralUrl.startsWith("https://"));
+  }
+
+  const greatValue = RENTAL_PARTNERS.find((partner) => partner.id === "great-value");
+  assert.ok(greatValue);
+  assert.equal(greatValue.name, "Great Value Car Rental");
+  assert.equal(greatValue.description, "Discover rental options and book directly with Great Value Car Rental.");
+  assert.equal(greatValue.referralUrl, "https://greatvaluecarrental.com?rf=DCCX");
+  assert.equal(new URL(greatValue.referralUrl).searchParams.get("rf"), "DCCX");
+});
+
+test("live marketplace category requests keep the existing API contract", async () => {
+  const originalFetch = globalThis.fetch;
+  let request;
+  globalThis.fetch = async (input, init) => {
+    request = { url: String(input), method: init?.method, body: JSON.parse(String(init?.body)) };
+    return new Response(JSON.stringify({ categories: [], partners: {} }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+
+  try {
+    const result = await listCategories("2026-12-20", "2026-12-25");
+    assert.deepEqual(result, { categories: [], partners: {} });
+    assert.equal(request.url, "https://lppyxeoskelndowurxay.supabase.co/functions/v1/marketplace-api");
+    assert.equal(request.method, "POST");
+    assert.deepEqual(request.body, {
+      action: "list_categories",
+      pickup_date: "2026-12-20",
+      return_date: "2026-12-25",
+    });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("live marketplace bookings keep the existing tenant-routed API payload", async () => {
+  const originalFetch = globalThis.fetch;
+  let request;
+  globalThis.fetch = async (input, init) => {
+    request = { url: String(input), method: init?.method, body: JSON.parse(String(init?.body)) };
+    return new Response(JSON.stringify({ ok: true, reservation_id: "test-id", reservation_number: "TEST-1" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+  const booking = {
+    tenant_id: "opaque-live-tenant",
+    category_name: "Compact",
+    rental_start_date: "2026-12-20T10:00:00.000Z",
+    rental_end_date: "2026-12-25T10:00:00.000Z",
+    customer: {
+      first_name: "Test",
+      last_name: "Renter",
+      email: "renter@example.test",
+      phone: "+59990000000",
+      date_of_birth: "1990-01-01",
+    },
+  };
+
+  try {
+    await createBooking(booking);
+    assert.equal(request.url, "https://lppyxeoskelndowurxay.supabase.co/functions/v1/marketplace-api");
+    assert.equal(request.method, "POST");
+    assert.deepEqual(request.body, { action: "create_booking", ...booking });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

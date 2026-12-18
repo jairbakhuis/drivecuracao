@@ -47,7 +47,7 @@ export function daysBetween(start: string, end: string): number {
 export const FAQS: { q: string; a: string }[] = [
   {
     q: "How does Drive Curaçao work?",
-    a: "We list rental cars from trusted local companies across Curaçao in one place. You pick your dates, choose a car category, and send a booking request. The rental company confirms availability and emails you the details. You pay at pickup — no prepayment needed.",
+    a: "For live marketplace cars, you pick your dates, choose a category, and send a request. The rental company confirms availability and emails you the details. Marketplace requests have no prepayment; you pay at pickup. External partner links are booked separately on the partner’s website.",
   },
   {
     q: "Do I book a specific car or a category?",
@@ -55,7 +55,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "When and how do I pay?",
-    a: "You pay the rental company directly at pickup, following their normal terms. Drive Curaçao never charges your card — there's no prepayment and no booking fee for you.",
+    a: "For marketplace bookings, you pay the rental company directly at pickup under its normal terms. Drive Curaçao does not collect payment for marketplace requests. External partner bookings follow the partner’s own payment terms.",
   },
   {
     q: "Which company will I rent from?",
@@ -67,7 +67,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Can I cancel my booking?",
-    a: "Yes — a request costs you nothing and you can cancel any time before pickup for free. If your plans change, just let us or the rental company know.",
+    a: "For marketplace bookings, you can cancel before pickup for free by contacting us or the rental company. External partner bookings follow the partner’s own cancellation terms.",
   },
   {
     q: "Is my driver's license from abroad valid in Curaçao?",
