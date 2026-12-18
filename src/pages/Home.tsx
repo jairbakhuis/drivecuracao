@@ -5,6 +5,7 @@ import { CarIllustration } from "../components/Brand";
 import CategoryImage from "../components/CategoryImage";
 import { SpecsRow, RatingBadge } from "../components/CategoryCard";
 import Marquee from "../components/Marquee";
+import RentalPartners from "../components/RentalPartners";
 import { CategoryOffer, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES, listCategories, groupOffers, ratingFor, carTier, displayPrice } from "../api";
 import { todayPlus, daysBetween, FAQS } from "../utils";
 import { IconPin, IconCalendar, IconShield, IconTag, IconChat, IconGlobe, Stars } from "../components/Icons";
@@ -211,6 +212,8 @@ export default function Home() {
           </div>
         </section>
 
+        <RentalPartners />
+
         {/* LOCAL SPLIT */}
         <section className="section" style={{ background: "var(--sand-2)" }}>
           <div className="container split">
@@ -221,15 +224,15 @@ export default function Home() {
               <span className="eyebrow">Proudly local</span>
               <h2>Built in Curaçao, for Curaçao</h2>
               <p>
-                Drive Curaçao isn't a faceless global booking site. We partner with the island's own
-                licensed rental companies — the people who actually meet you at pickup and know the best
+                Drive Curaçao isn't a faceless global booking site. Our live marketplace connects visitors
+                with licensed local rental companies — the people who meet you at pickup and know the best
                 road to Playa Kenepa.
               </p>
               <ul className="list">
-                <li><Check /> Prices in guilders (ƒ) or dollars — your choice</li>
+                <li><Check /> Live marketplace prices in guilders (XCG) or dollars</li>
                 <li><Check /> Support in Nederlands, English &amp; Papiamentu</li>
-                <li><Check /> Every partner is a licensed local business</li>
-                <li><Check /> Your money stays on the island</li>
+                <li><Check /> Every live marketplace partner is a licensed local business</li>
+                <li><Check /> Marketplace payment goes directly to the rental company at pickup</li>
               </ul>
               <Link className="btn btn-teal btn-lg" to="/about" style={{ marginTop: 22 }}>Our story</Link>
             </div>
