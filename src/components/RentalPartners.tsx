@@ -1,4 +1,5 @@
 import { RENTAL_PARTNERS } from "../data/rentalPartners";
+import { trackPartnerOutboundClick } from "../analytics";
 
 /** Clearly separated external referral links; never mix these with live inventory. */
 export default function RentalPartners() {
@@ -26,6 +27,7 @@ export default function RentalPartners() {
               <a
                 className="rental-partner-link"
                 href={partner.referralUrl}
+                onClick={() => trackPartnerOutboundClick(partner)}
                 target="_blank"
                 rel="sponsored nofollow noopener noreferrer"
                 aria-label={`Explore Rental Cars with ${partner.name} (opens in a new tab)`}

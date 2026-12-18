@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { AnalyticsConsentProvider } from "./components/AnalyticsConsent";
 import "./styles.css";
 
 // Support the GitHub Pages SPA redirect (see public/404.html): a deep link
@@ -15,7 +16,9 @@ if (redirect) {
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
-      <App />
+      <AnalyticsConsentProvider measurementId={import.meta.env.VITE_GA_MEASUREMENT_ID}>
+        <App />
+      </AnalyticsConsentProvider>
     </BrowserRouter>
   </React.StrictMode>
 );

@@ -26,3 +26,5 @@ jobs:
       - run: npm audit --audit-level=moderate
       - run: npm run test:unit
       - run: npm run build
+        env:
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}

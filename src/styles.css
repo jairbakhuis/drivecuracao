@@ -586,3 +586,35 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 .review-done h1 { font-size: 32px; }
 .review-done p { color: var(--muted); margin: 8px 0 22px; }
 .review-check { width: 62px; height: 62px; border-radius: 50%; background: rgba(28,125,111,0.12); color: var(--teal); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+
+/* ---------- consent-aware analytics privacy settings ---------- */
+.footer-bottom-meta { display: inline-flex; align-items: center; gap: 18px; }
+.footer-privacy-settings {
+  padding: 5px 0; border: 0; background: transparent; color: inherit; font: inherit;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.footer-privacy-settings:hover { color: var(--gold); }
+.footer-privacy-settings:focus-visible, .analytics-consent-close:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 2px;
+}
+.analytics-consent-panel {
+  position: fixed; z-index: 1100; left: 16px; right: 16px; bottom: 16px; margin: 0 auto;
+  width: min(720px, calc(100vw - 32px)); padding: 20px 22px; border: 1px solid var(--teal);
+  border-radius: var(--radius); background: var(--card); color: var(--text); box-shadow: var(--shadow);
+}
+.analytics-consent-panel h2 { margin: 0 0 8px; color: var(--ink); font-family: var(--display); font-size: 22px; }
+.analytics-consent-panel p { margin: 0; line-height: 1.55; }
+.analytics-consent-panel .analytics-consent-current { margin-top: 8px; font-weight: 700; }
+.analytics-consent-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.analytics-consent-actions .btn { flex: 1 1 160px; min-height: 44px; }
+.analytics-consent-close {
+  min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--ink);
+  font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.analytics-consent-panel :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+@media (max-width: 620px) {
+  .footer-bottom-meta { width: 100%; justify-content: space-between; }
+  .analytics-consent-panel { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 16px; }
+  .analytics-consent-actions { display: grid; grid-template-columns: 1fr; }
+  .analytics-consent-actions .btn, .analytics-consent-close { width: 100%; }
+}
