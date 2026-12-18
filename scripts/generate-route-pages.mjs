@@ -68,6 +68,12 @@ const pages = [
     image: "/images/hero-home.jpg",
     robots: "noindex, nofollow",
   },
+  {
+    route: "privacy",
+    title: "Privacy Policy | Drive Curaçao",
+    description: "How Drive Curaçao handles marketplace requests, optional analytics, cookies and external rental partners.",
+    image: "/images/hero-home.jpg",
+  },
 ];
 
 function escapeHtml(value) {

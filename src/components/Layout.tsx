@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Wordmark } from "./Brand";
+import { useOpenAnalyticsSettings } from "./AnalyticsConsent";
 import { handleRepeatedRentalPartnersClick, RENTAL_PARTNERS_PATH, scrollToRentalPartners } from "../partnerNavigation";
 
 const WHATSAPP = "https://wa.me/59995262538?text=Hi%2C%20I%27m%20interested%20in%20renting%20a%20car%20in%20Cura%C3%A7ao";
@@ -109,6 +110,8 @@ export default function Layout({ children, onHero = false }: { children: React.R
 }
 
 function Footer() {
+  const openAnalyticsSettings = useOpenAnalyticsSettings();
+
   return (
     <footer className="footer">
       <div className="container">
@@ -140,12 +143,23 @@ function Footer() {
             <h4>Contact</h4>
             <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp us</a>
             <a href="mailto:hello@drivecuracao.com">hello@drivecuracao.com</a>
+            <Link to="/privacy">Privacy Policy</Link>
             <span style={{ display: "block", padding: "5px 0", fontSize: 14.5, opacity: 0.72 }}>Willemstad, Curaçao</span>
           </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Drive Curaçao. Live inventory comes from participating local rental companies; external affiliate links are booked on partner websites.</span>
-          <span>Made in Curaçao</span>
+          <span className="footer-bottom-meta">
+            <span>Made in Curaçao</span>
+            <button
+              className="footer-privacy-settings"
+              type="button"
+              aria-controls="analytics-preferences"
+              onClick={openAnalyticsSettings}
+            >
+              Privacy settings
+            </button>
+          </span>
         </div>
       </div>
     </footer>
