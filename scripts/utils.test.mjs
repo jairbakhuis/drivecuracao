@@ -3,6 +3,12 @@ import test from "node:test";
 import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, todayPlus } from "../src/utils.ts";
 import { createBooking, DISPLAY_CURRENCIES, displayPrice, formatPrice, listCategories } from "../src/api.ts";
 import { RENTAL_PARTNERS } from "../src/data/rentalPartners.ts";
+import {
+  getRentalPartnersScrollOptions,
+  handleRepeatedRentalPartnersClick,
+  isRentalPartnersLocation,
+  scrollToRentalPartnersElements,
+} from "../src/partnerNavigation.ts";
 
 test("calendar arithmetic stays on the intended date across leap days", () => {
   assert.equal(addCalendarDays("2028-02-28", 1), "2028-02-29");
@@ -61,6 +67,55 @@ test("affiliate partners use unique IDs, HTTPS, and the exact Great Value DCCX U
   assert.equal(greatValue.description, "Discover rental options and book directly with Great Value Car Rental.");
   assert.equal(greatValue.referralUrl, "https://greatvaluecarrental.com?rf=DCCX");
   assert.equal(new URL(greatValue.referralUrl).searchParams.get("rf"), "DCCX");
+});
+
+test("partner section navigation respects reduced motion and focuses its heading", () => {
+  const scrollCalls = [];
+  const focusCalls = [];
+  scrollToRentalPartnersElements(
+    { scrollIntoView: (options) => scrollCalls.push(options) },
+    { focus: (options) => focusCalls.push(options) },
+    false,
+  );
+  scrollToRentalPartnersElements(
+    { scrollIntoView: (options) => scrollCalls.push(options) },
+    null,
+    true,
+  );
+
+  assert.deepEqual(scrollCalls, [
+    { behavior: "smooth", block: "start" },
+    { behavior: "auto", block: "start" },
+  ]);
+  assert.deepEqual(focusCalls, [{ preventScroll: true }]);
+  assert.equal(isRentalPartnersLocation("/", "#rental-partners"), true);
+  assert.equal(isRentalPartnersLocation("/cars", "#rental-partners"), false);
+});
+
+test("repeated partner navigation at the current hash scrolls instead of doing nothing", () => {
+  let prevented = false;
+  let scrollCount = 0;
+  const handled = handleRepeatedRentalPartnersClick(
+    "/",
+    "#rental-partners",
+    { preventDefault: () => { prevented = true; } },
+    () => { scrollCount += 1; return true; },
+  );
+
+  assert.equal(handled, true);
+  assert.equal(prevented, true);
+  assert.equal(scrollCount, 1);
+
+  let otherRoutePrevented = false;
+  const otherRouteHandled = handleRepeatedRentalPartnersClick(
+    "/cars",
+    "#rental-partners",
+    { preventDefault: () => { otherRoutePrevented = true; } },
+    () => { scrollCount += 1; return true; },
+  );
+  assert.equal(otherRouteHandled, false);
+  assert.equal(otherRoutePrevented, false);
+  assert.equal(scrollCount, 1);
 });
 
 test("live marketplace category requests keep the existing API contract", async () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Layout, { useReveal } from "../components/Layout";
 import CategoryCard from "../components/CategoryCard";
 import BookingModal from "../components/BookingModal";
@@ -9,6 +9,7 @@ import {
 } from "../api";
 import { todayPlus, daysBetween, addCalendarDays, isCalendarDate } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
+import { RENTAL_PARTNERS_PATH } from "../partnerNavigation";
 
 interface Confirmation {
   result: BookingResult;
@@ -176,10 +177,11 @@ export default function Cars() {
               {loadError && <p className="state-msg card" role="alert">{loadError}</p>}
               {!datesValid && <p className="state-msg card" role="alert">Choose a valid future pick-up date and a return date after pick-up.</p>}
               {!loadError && datesValid && offers === null && <p className="state-msg">Checking availability…</p>}
-              {offers !== null && offers.length === 0 && (
-                <div className="state-msg card">
-                  <strong style={{ color: "var(--ink)" }}>No cars available for these dates.</strong>
-                  <br />Try different dates, or message us on WhatsApp and we'll help you find one.
+              {!loadError && datesValid && offers !== null && groups.length === 0 && (
+                <div className="state-msg card no-cars-state">
+                  <h3>Looking for more rental options?</h3>
+                  <p>No marketplace cars are available for these dates. Try different dates, or message us on WhatsApp and we'll help you find one.</p>
+                  <Link className="btn btn-ghost" to={RENTAL_PARTNERS_PATH}>Explore Our Rental Partners</Link>
                 </div>
               )}
 

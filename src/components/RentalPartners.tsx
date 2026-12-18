@@ -3,11 +3,11 @@ import { RENTAL_PARTNERS } from "../data/rentalPartners";
 /** Clearly separated external referral links; never mix these with live inventory. */
 export default function RentalPartners() {
   return (
-    <section className="section rental-partners-section" aria-labelledby="rental-partners-heading">
+    <section id="rental-partners" className="section rental-partners-section" aria-labelledby="rental-partners-heading">
       <div className="container">
         <div className="section-head reveal">
           <span className="eyebrow">More ways to explore</span>
-          <h2 id="rental-partners-heading">Our Rental Partners</h2>
+          <h2 id="rental-partners-heading" tabIndex={-1}>Our Rental Partners</h2>
           <p>
             Discover additional rental options. External partner bookings are handled directly on their
             websites and are separate from live marketplace inventory.

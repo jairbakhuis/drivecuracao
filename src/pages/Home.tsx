@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Layout, { useReveal, WHATSAPP } from "../components/Layout";
 import { CarIllustration } from "../components/Brand";
 import CategoryImage from "../components/CategoryImage";
@@ -9,6 +9,7 @@ import RentalPartners from "../components/RentalPartners";
 import { CategoryOffer, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES, listCategories, groupOffers, ratingFor, carTier, displayPrice } from "../api";
 import { todayPlus, daysBetween, FAQS } from "../utils";
 import { IconPin, IconCalendar, IconShield, IconTag, IconChat, IconGlobe, Stars } from "../components/Icons";
+import { handleRepeatedRentalPartnersClick, RENTAL_PARTNERS_HASH, RENTAL_PARTNERS_PATH, scrollToRentalPartners } from "../partnerNavigation";
 
 const Check = () => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
@@ -22,6 +23,7 @@ const SAMPLE: { name: string; desc: string; price: string }[] = [
 
 export default function Home() {
   const nav = useNavigate();
+  const { pathname, hash } = useLocation();
   const reveal = useReveal();
   const [pickupDate, setPickupDate] = useState(todayPlus(3));
   const [returnDate, setReturnDate] = useState(todayPlus(8));
@@ -46,6 +48,16 @@ export default function Home() {
       .then((r) => { setOffers(r.categories); setPartners(r.partners || {}); })
       .catch(() => setOffers([]));
   }, []);
+
+  // Re-align after the home inventory resolves, since replacing sample cards
+  // with live category groups can shift the partner section down the page.
+  useEffect(() => {
+    if (hash !== RENTAL_PARTNERS_HASH) return;
+    const frame = window.requestAnimationFrame(() => {
+      scrollToRentalPartners();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [hash, offers]);
 
   const search = () => nav(`/cars?pickup=${pickupDate}&return=${returnDate}&pickupTime=${pickupTime}&returnTime=${returnTime}`);
   // One card per car class (cheapest partner) — same collapse as the Cars page.
@@ -95,6 +107,15 @@ export default function Home() {
               </button>
             </div>
             <p className="search-note"><IconShield size={14} /> Free to search · {rentalDays} day{rentalDays !== 1 ? "s" : ""} selected · marketplace bookings are paid at pickup</p>
+            <div className="hero-partner-cta">
+              <Link
+                className="btn btn-ghost"
+                to={RENTAL_PARTNERS_PATH}
+                onClick={(event) => handleRepeatedRentalPartnersClick(pathname, hash, event, scrollToRentalPartners)}
+              >
+                Explore Our Rental Partners
+              </Link>
+            </div>
           </div>
         </div>
         <svg className="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
