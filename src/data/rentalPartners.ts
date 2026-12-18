@@ -14,6 +14,6 @@ export const RENTAL_PARTNERS = [
     type: "external-affiliate",
     // Keep the referral URL literal so DCCX is never normalized or replaced.
     referralUrl: "https://greatvaluecarrental.com?rf=DCCX",
-    description: "Explore rental options and complete your booking directly with Great Value Car Rental.",
+    description: "Discover rental options and book directly with Great Value Car Rental.",
   },
 ] as const satisfies readonly ExternalRentalPartner[];

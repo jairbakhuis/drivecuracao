@@ -58,6 +58,7 @@ test("affiliate partners use unique IDs, HTTPS, and the exact Great Value DCCX U
   const greatValue = RENTAL_PARTNERS.find((partner) => partner.id === "great-value");
   assert.ok(greatValue);
   assert.equal(greatValue.name, "Great Value Car Rental");
+  assert.equal(greatValue.description, "Discover rental options and book directly with Great Value Car Rental.");
   assert.equal(greatValue.referralUrl, "https://greatvaluecarrental.com?rf=DCCX");
   assert.equal(new URL(greatValue.referralUrl).searchParams.get("rf"), "DCCX");
 });
