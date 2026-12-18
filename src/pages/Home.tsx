@@ -181,7 +181,7 @@ export default function Home() {
                       {o.description && <p className="cat-desc">{o.description}</p>}
                       <div className="cat-foot">
                         <div className="cat-price">
-                          {o.from_price != null ? <><b>{displayPrice(o.from_price, o.currency, dc)}</b><span>marketplace · no payment today</span></> : <b style={{ fontSize: 16 }}>On request</b>}
+                          {o.from_price != null ? <><b>{displayPrice(o.from_price, o.currency, dc)}</b><span>from · no payment today</span></> : <b style={{ fontSize: 16 }}>On request</b>}
                         </div>
                         <Link className="btn btn-quick" to={`/cars?pickup=${pickupDate}&return=${returnDate}`}>Request car</Link>
                       </div>
@@ -198,7 +198,7 @@ export default function Home() {
                       <p className="cat-similar">Request this category — final car confirmed by the local rental company</p>
                       <p className="cat-desc">{s.desc}</p>
                       <div className="cat-foot">
-                        <div className="cat-price"><b>{s.price}</b><span>marketplace · no payment today</span></div>
+                        <div className="cat-price"><b>{s.price}</b><span>from · no payment today</span></div>
                         <Link className="btn btn-quick" to="/cars">Request car</Link>
                       </div>
                     </div>

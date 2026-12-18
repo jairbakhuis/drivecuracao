@@ -28,7 +28,7 @@ export default function RentalPartners() {
                 href={partner.referralUrl}
                 target="_blank"
                 rel="sponsored nofollow noopener noreferrer"
-                aria-label={`Visit ${partner.name} website (opens in a new tab)`}
+                aria-label={`Explore Rental Cars with ${partner.name} (opens in a new tab)`}
               >
                 Explore Rental Cars
                 <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -37,7 +37,7 @@ export default function RentalPartners() {
                 </svg>
               </a>
               <p className="rental-partner-disclosure">
-                Affiliate link — Drive Curaçao may earn a referral commission.
+                Paid partner link.
               </p>
             </article>
           ))}
