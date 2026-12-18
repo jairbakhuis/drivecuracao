@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   buildSafePageLocation,
-  getSafePageTitle,
   getConsentStorageKey,
   getSafePageReferrer,
+  getSafePageTitle,
   isValidGa4MeasurementId,
   startGa4,
   stopGa4,
@@ -20,11 +20,14 @@ export function useOpenAnalyticsSettings(): () => void {
   return useContext(AnalyticsSettingsContext);
 }
 
+function parseConsent(value: string | null): ConsentChoice {
+  return value === "accepted" || value === "rejected" ? value : null;
+}
+
 function getStoredConsent(measurementId: string | null): ConsentChoice {
   if (!measurementId || typeof window === "undefined") return null;
   try {
-    const value = window.localStorage.getItem(getConsentStorageKey(measurementId));
-    return value === "accepted" || value === "rejected" ? value : null;
+    return parseConsent(window.localStorage.getItem(getConsentStorageKey(measurementId)));
   } catch {
     return null;
   }
@@ -34,7 +37,7 @@ function saveConsent(measurementId: string, consent: Exclude<ConsentChoice, null
   try {
     window.localStorage.setItem(getConsentStorageKey(measurementId), consent);
   } catch {
-    // Analytics can still honor the in-memory choice if storage is unavailable.
+    // The in-memory choice still applies in this tab when storage is unavailable.
   }
 }
 
@@ -55,25 +58,32 @@ export function AnalyticsConsentProvider({
   const lastConsentRef = useRef<ConsentChoice>(consent);
   const lastPageLocationRef = useRef<string | null>(null);
   const previousPageLocationRef = useRef<string | null>(null);
-
   const pageLocation = buildSafePageLocation(pathname, search, window.location.origin);
   const showBanner = Boolean(validMeasurementId && consent === null && !bannerDismissed);
   const panelOpen = preferencesOpen || showBanner;
 
+  // Storage events are emitted in other same-origin tabs, not in the tab
+  // which made the choice. Keep this tab's state and tag in sync immediately.
   useEffect(() => {
-    if (validMeasurementId && consent === "accepted") {
-      startGa4(validMeasurementId);
-    } else {
-      stopGa4(validMeasurementId);
-    }
-  }, [consent, validMeasurementId]);
+    if (!validMeasurementId) return;
+    const storageKey = getConsentStorageKey(validMeasurementId);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== storageKey && event.key !== null) return;
+      const next = event.key === null ? null : parseConsent(event.newValue);
+      if (next !== "accepted") stopGa4(validMeasurementId);
+      setConsent(next);
+      setBannerDismissed(false);
+      setPreferencesOpen(next === null);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [validMeasurementId]);
 
   useEffect(() => {
     if (!validMeasurementId || consent !== "accepted") {
-      if (lastConsentRef.current === "accepted") {
-        lastPageLocationRef.current = null;
-        previousPageLocationRef.current = null;
-      }
+      stopGa4(validMeasurementId);
+      lastPageLocationRef.current = null;
+      previousPageLocationRef.current = null;
       lastConsentRef.current = consent;
       return;
     }
@@ -84,23 +94,26 @@ export function AnalyticsConsentProvider({
     }
     if (lastPageLocationRef.current === pageLocation) return;
 
-    const pageReferrer = getSafePageReferrer(
-      document.referrer,
-      window.location.origin,
-      previousPageLocationRef.current,
-    );
     const pageView: PageViewParameters = {
       page_location: pageLocation,
       page_title: getSafePageTitle(pathname, document.title),
-      page_referrer: pageReferrer,
+      page_referrer: getSafePageReferrer(
+        document.referrer,
+        window.location.origin,
+        previousPageLocationRef.current,
+      ),
     };
 
+    // The first accepted page seeds a sanitized global context before gtag
+    // config. trackPageView refreshes that context before each SPA page_view;
+    // partner and any enabled automatic events inherit the same safe values.
+    if (!startGa4(validMeasurementId, pageView)) return;
     if (trackPageView(pageView)) {
       previousPageLocationRef.current = pageLocation;
       lastPageLocationRef.current = pageLocation;
     }
     lastConsentRef.current = "accepted";
-  }, [consent, pageLocation, validMeasurementId]);
+  }, [consent, pageLocation, pathname, validMeasurementId]);
 
   useEffect(() => {
     if (preferencesOpen && shouldFocusHeading.current) {
@@ -146,17 +159,14 @@ export function AnalyticsConsentProvider({
             {validMeasurementId ? (
               <>
                 <p>
-                  Google Analytics is optional. If you accept, it measures visitor totals, traffic sources,
-                  country-level reports, and clicks on rental-partner links. We omit trip-date and time
-                  parameters, keep only approved campaign tags, and reduce external referrers to their origin.
-                  You can change this choice here at any time.
+                  Optional analytics helps us understand visits, broad traffic sources, country reports and
+                  partner-link clicks. Booking and contact details are not included. <Link to="/privacy">Privacy Policy</Link>.
                 </p>
-                {consent && <p className="analytics-consent-current">Current choice: analytics {consent}.</p>}
+                {consent && <p className="analytics-consent-current">Analytics {consent}.</p>}
               </>
             ) : (
               <p>
-                Analytics is not configured on this site. No analytics script is loaded and no analytics data
-                is sent. If it is configured and approved later, you will be asked for consent before tracking.
+                Analytics is not configured. No Google tag or analytics data is sent. <Link to="/privacy">Privacy Policy</Link>.
               </p>
             )}
           </div>

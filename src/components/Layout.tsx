@@ -143,6 +143,7 @@ function Footer() {
             <h4>Contact</h4>
             <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp us</a>
             <a href="mailto:hello@drivecuracao.com">hello@drivecuracao.com</a>
+            <Link to="/privacy">Privacy Policy</Link>
             <span style={{ display: "block", padding: "5px 0", fontSize: 14.5, opacity: 0.72 }}>Willemstad, Curaçao</span>
           </div>
         </div>

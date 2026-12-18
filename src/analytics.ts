@@ -6,12 +6,7 @@ const CAMPAIGN_PARAMS = [
   "utm_id",
   "utm_term",
   "utm_content",
-  "gclid",
-  "dclid",
-  "gbraid",
-  "wbraid",
 ] as const;
-const GOOGLE_CLICK_IDS = new Set<string>(["gclid", "dclid", "gbraid", "wbraid"]);
 const SAFE_PATHS = new Set([
   "/",
   "/cars",
@@ -24,6 +19,7 @@ const SAFE_PATHS = new Set([
   "/car-rental-curacao-airport",
   "/cheap-car-rental-curacao",
   "/rent-a-car-willemstad",
+  "/privacy",
 ]);
 const SAFE_PAGE_TITLES: Record<string, string> = {
   "/": "Drive Curaçao — Rent a Car in Curaçao from Local Companies",
@@ -37,8 +33,12 @@ const SAFE_PAGE_TITLES: Record<string, string> = {
   "/car-rental-curacao-airport": "Curaçao Airport Car Rental | Drive Curaçao",
   "/cheap-car-rental-curacao": "Affordable Car Rental in Curaçao | Drive Curaçao",
   "/rent-a-car-willemstad": "Rent a Car in Willemstad | Drive Curaçao",
+  "/privacy": "Privacy Policy | Drive Curaçao",
 };
 const SCRIPT_ID = "drivecuracao-ga4-script";
+const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const PHONE_PATTERN = /(?:^|\D)\+?\d[\d\s().-]{6,}\d(?:\D|$)/;
+const SENSITIVE_CAMPAIGN_WORDS = /(?:^|[^a-z0-9])(?:booking|reservation|license|driver|pickup|return|flight|address|notes?|token|dob|birth|customer|contact|passport)(?:[^a-z0-9]|$)/i;
 
 type Gtag = (...args: unknown[]) => void;
 
@@ -77,8 +77,7 @@ function safeRoute(pathname: string): string {
 function sanitizeUtmValue(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > 160) return null;
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
-  if (/(?:^|\D)\+?\d[\d\s().-]{6,}\d(?:\D|$)/.test(trimmed)) return null;
+  if (EMAIL_PATTERN.test(trimmed) || PHONE_PATTERN.test(trimmed) || SENSITIVE_CAMPAIGN_WORDS.test(trimmed)) return null;
 
   const sanitized = trimmed
     .normalize("NFKD")
@@ -86,11 +85,6 @@ function sanitizeUtmValue(value: string): string | null {
     .replace(/^_+|_+$/g, "")
     .slice(0, 100);
   return sanitized || null;
-}
-
-function sanitizeClickId(value: string): string | null {
-  const trimmed = value.trim();
-  return /^[A-Za-z0-9_-]{8,160}$/.test(trimmed) ? trimmed : null;
 }
 
 export function buildSafePageLocation(
@@ -104,7 +98,7 @@ export function buildSafePageLocation(
   for (const name of CAMPAIGN_PARAMS) {
     const value = params.get(name);
     if (!value) continue;
-    const sanitized = GOOGLE_CLICK_IDS.has(name) ? sanitizeClickId(value) : sanitizeUtmValue(value);
+    const sanitized = sanitizeUtmValue(value);
     if (sanitized) url.searchParams.set(name, sanitized);
   }
 
@@ -135,7 +129,7 @@ export function sanitizePageTitle(title: string): string {
     .replace(/\s{2,}/g, " ")
     .trim()
     .slice(0, 120);
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitized)) return "Drive Curaçao";
+  if (EMAIL_PATTERN.test(sanitized) || PHONE_PATTERN.test(sanitized)) return "Drive Curaçao";
   return sanitized || "Drive Curaçao";
 }
 
@@ -144,11 +138,38 @@ export function getSafePageTitle(pathname: string, documentTitle: string): strin
   return SAFE_PAGE_TITLES[route] ?? (route === "/other" ? "Drive Curaçao" : sanitizePageTitle(documentTitle));
 }
 
+function sanitizeReferrerValue(referrerValue: string, pageOrigin: string): string {
+  if (!referrerValue) return "";
+  try {
+    const referrer = new URL(referrerValue);
+    if (referrer.protocol !== "http:" && referrer.protocol !== "https:") return "";
+    if (referrer.origin !== pageOrigin) return referrer.origin;
+    return buildSafePageLocation(referrer.pathname, referrer.search, referrer.origin);
+  } catch {
+    return "";
+  }
+}
+
+export function sanitizePageViewParameters(parameters: PageViewParameters): PageViewParameters {
+  let location: URL;
+  try {
+    location = new URL(parameters.page_location);
+  } catch {
+    location = new URL("https://drivecuracao.com/");
+  }
+  const pageLocation = buildSafePageLocation(location.pathname, location.search, location.origin);
+  return {
+    page_location: pageLocation,
+    page_title: getSafePageTitle(location.pathname, parameters.page_title),
+    page_referrer: sanitizeReferrerValue(parameters.page_referrer, location.origin),
+  };
+}
+
 export function getConsentStorageKey(measurementId: string): string {
   return `drivecuracao.analytics-consent.v1:${measurementId}`;
 }
 
-export function startGa4(measurementId: string): boolean {
+export function startGa4(measurementId: string, initialPage: PageViewParameters): boolean {
   if (!isValidGa4MeasurementId(measurementId) || typeof window === "undefined" || typeof document === "undefined") {
     return false;
   }
@@ -157,14 +178,26 @@ export function startGa4(measurementId: string): boolean {
 
   const analyticsWindow = window as AnalyticsWindow;
   Reflect.set(analyticsWindow, `ga-disable-${measurementId}`, false);
-  analyticsWindow.dataLayer = [];
+  analyticsWindow.dataLayer ??= [];
+  analyticsWindow.dataLayer.length = 0;
   activeMeasurementId = measurementId;
-  analyticsWindow.gtag = (...args: unknown[]) => {
-    if (activeMeasurementId === measurementId) analyticsWindow.dataLayer?.push(args);
+  analyticsWindow.gtag = function () {
+    if (activeMeasurementId === measurementId) analyticsWindow.dataLayer?.push(arguments);
   };
+  const safePage = sanitizePageViewParameters(initialPage);
+  analyticsWindow.gtag("consent", "default", {
+    analytics_storage: "granted",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  });
   analyticsWindow.gtag("js", new Date());
+  analyticsWindow.gtag("set", safePage);
   analyticsWindow.gtag("config", measurementId, {
     send_page_view: false,
+    page_location: safePage.page_location,
+    page_referrer: safePage.page_referrer,
+    page_title: safePage.page_title,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
@@ -212,7 +245,9 @@ export function stopGa4(measurementId: string | null = activeMeasurementId): boo
   Reflect.set(analyticsWindow, `ga-disable-${measurementId}`, true);
   if (analyticsWindow.dataLayer) analyticsWindow.dataLayer.length = 0;
   if (wasActive || script) analyticsWindow.gtag = () => undefined;
-  script?.remove();
+  // Keep the tag runtime in place after a withdrawal. The disabled flag,
+  // empty queue and no-op gtag prevent further events; re-acceptance reuses
+  // this runtime instead of injecting a duplicate script.
   clearGaCookies();
   return true;
 }
@@ -220,7 +255,9 @@ export function stopGa4(measurementId: string | null = activeMeasurementId): boo
 export function trackPageView(parameters: PageViewParameters): boolean {
   const analyticsWindow = typeof window === "undefined" ? null : window as AnalyticsWindow;
   if (!activeMeasurementId || !analyticsWindow?.gtag) return false;
-  analyticsWindow.gtag("event", "page_view", parameters);
+  const safePage = sanitizePageViewParameters(parameters);
+  analyticsWindow.gtag("set", safePage);
+  analyticsWindow.gtag("event", "page_view", safePage);
   return true;
 }
 

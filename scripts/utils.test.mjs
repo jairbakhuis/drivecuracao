@@ -7,6 +7,7 @@ import {
   getSafePageTitle,
   getSafePageReferrer,
   isValidGa4MeasurementId,
+  sanitizePageViewParameters,
   sanitizePageTitle,
   startGa4,
   stopGa4,
@@ -217,7 +218,7 @@ test("GA4 configuration accepts only standard measurement IDs and scopes stored 
   assert.equal(getConsentStorageKey("G-ABC1234567"), "drivecuracao.analytics-consent.v1:G-ABC1234567");
 });
 
-test("GA4 page locations retain only known routes and approved, sanitized campaign parameters", () => {
+test("GA4 page locations retain only known routes and approved UTM parameters", () => {
   const page = buildSafePageLocation(
     "/cars/",
     "?pickup=2026-12-21&return=2026-12-26&utm_source=Google%20Ads&utm_medium=cpc&utm_campaign=Holiday%20Cars&email=roel%40example.com&debug=secret&gclid=ABCD12345678",
@@ -226,7 +227,7 @@ test("GA4 page locations retain only known routes and approved, sanitized campai
 
   assert.equal(
     page,
-    "https://drivecuracao.com/cars?utm_source=Google_Ads&utm_medium=cpc&utm_campaign=Holiday_Cars&gclid=ABCD12345678",
+    "https://drivecuracao.com/cars?utm_source=Google_Ads&utm_medium=cpc&utm_campaign=Holiday_Cars",
   );
   assert.equal(
     buildSafePageLocation("/users/roel@example.com", "?pickup=2026-12-21", "https://drivecuracao.com"),
@@ -234,6 +235,17 @@ test("GA4 page locations retain only known routes and approved, sanitized campai
   );
   assert.equal(buildSafePageLocation("/", "?utm_term=roel%40example.com", "https://drivecuracao.com"), "https://drivecuracao.com/");
   assert.equal(buildSafePageLocation("/", "?utm_campaign=5999-555-1234", "https://drivecuracao.com"), "https://drivecuracao.com/");
+  assert.equal(buildSafePageLocation("/", "?utm_source=email&utm_medium=paid_social", "https://drivecuracao.com"), "https://drivecuracao.com/?utm_source=email&utm_medium=paid_social");
+  assert.equal(buildSafePageLocation("/", "?utm_source=campaign-roel%40example.com&utm_medium=flight-5999-555-1234&utm_campaign=booking-ABC123&gclid=synthetic123456", "https://drivecuracao.com"), "https://drivecuracao.com/");
+  assert.deepEqual(sanitizePageViewParameters({
+    page_location: "https://drivecuracao.com/cars?pickup=2030-01-02&email=roel%40example.com&utm_source=synthetic",
+    page_title: "roel@example.com",
+    page_referrer: "https://search.example/results?q=personal",
+  }), {
+    page_location: "https://drivecuracao.com/cars?utm_source=synthetic",
+    page_title: "Browse Curaçao Rental Cars | Drive Curaçao",
+    page_referrer: "https://search.example",
+  });
 });
 
 test("GA4 referrers expose only the previous safe page or an external origin", () => {
@@ -251,6 +263,7 @@ test("GA4 referrers expose only the previous safe page or an external origin", (
   );
   assert.equal(sanitizePageTitle("roel@example.com"), "Drive Curaçao");
   assert.equal(getSafePageTitle("/faq", "Home page title"), "Curaçao Car Rental FAQ | Drive Curaçao");
+  assert.equal(getSafePageTitle("/privacy", "Home page title"), "Privacy Policy | Drive Curaçao");
   assert.equal(getSafePageTitle("/customer/roel@example.com", "Personal content"), "Drive Curaçao");
 });
 
@@ -286,16 +299,40 @@ test("GA4 loads only with a valid ID, sends manual events, and stops after conse
     assert.equal(startGa4("not-a-measurement-id"), false);
     assert.equal(scripts.length, 0);
 
-    assert.equal(startGa4("G-ABC1234567"), true);
+    const initialPage = {
+      page_location: "https://drivecuracao.com/cars?pickup=2030-01-02&bookingId=synthetic&utm_source=campaign",
+      page_title: "contact roel@example.com",
+      page_referrer: "https://search.example/results?email=roel%40example.com",
+    };
+    assert.equal(startGa4("G-ABC1234567", initialPage), true);
     assert.equal(scripts.length, 1);
     assert.equal(scripts[0].src, "https://www.googletagmanager.com/gtag/js?id=G-ABC1234567");
     const config = fakeWindow.dataLayer.find((command) => command[0] === "config");
     assert.equal(config[2].send_page_view, false);
+    assert.equal(config[2].page_location, "https://drivecuracao.com/cars?utm_source=campaign");
+    assert.equal(config[2].page_referrer, "https://search.example");
+    assert.equal(config[2].page_title, "Browse Curaçao Rental Cars | Drive Curaçao");
     assert.equal(config[2].allow_google_signals, false);
+    const consent = fakeWindow.dataLayer.find((command) => command[0] === "consent" && command[1] === "default");
+    assert.equal(consent[2].analytics_storage, "granted");
+    assert.equal(consent[2].ad_storage, "denied");
+    assert.equal(consent[2].ad_user_data, "denied");
+    assert.equal(consent[2].ad_personalization, "denied");
+    const globalSetIndex = fakeWindow.dataLayer.findIndex((command) => command[0] === "set");
+    const configIndex = fakeWindow.dataLayer.findIndex((command) => command[0] === "config");
+    assert.ok(globalSetIndex >= 0 && globalSetIndex < configIndex);
 
-    assert.equal(trackPageView({ page_location: "https://drivecuracao.com/", page_title: "Home", page_referrer: "" }), true);
+    assert.equal(trackPageView({
+      page_location: "https://drivecuracao.com/?return=2030-01-08&notes=private&utm_medium=paid_social",
+      page_title: "Home",
+      page_referrer: "https://drivecuracao.com/cars?pickup=2030-01-02&token=secret",
+    }), true);
     assert.equal(trackPartnerOutboundClick({ id: "great-value", name: "Great Value Car Rental", referralUrl: "https://greatvaluecarrental.com?rf=DCCX" }), true);
-    assert.ok(fakeWindow.dataLayer.some((command) => command[0] === "event" && command[1] === "page_view"));
+    const pageView = fakeWindow.dataLayer.find((command) => command[0] === "event" && command[1] === "page_view");
+    assert.equal(pageView[2].page_location, "https://drivecuracao.com/?utm_medium=paid_social");
+    assert.equal(pageView[2].page_referrer, "https://drivecuracao.com/cars");
+    const latestGlobalSet = [...fakeWindow.dataLayer].reverse().find((command) => command[0] === "set");
+    assert.equal(latestGlobalSet[1].page_location, "https://drivecuracao.com/?utm_medium=paid_social");
     const partnerClick = fakeWindow.dataLayer.find((command) => command[0] === "event" && command[1] === "partner_outbound_click");
     assert.equal(partnerClick[2].partner_id, "great-value");
     assert.equal(partnerClick[2].link_domain, "greatvaluecarrental.com");
@@ -303,10 +340,15 @@ test("GA4 loads only with a valid ID, sends manual events, and stops after conse
 
     assert.equal(stopGa4("G-ABC1234567"), true);
     assert.equal(fakeWindow["ga-disable-G-ABC1234567"], true);
-    assert.equal(scripts.length, 0);
+    assert.equal(scripts.length, 1);
     assert.equal(fakeWindow.dataLayer.length, 0);
     assert.equal(trackPageView({ page_location: "https://drivecuracao.com/cars", page_title: "Cars", page_referrer: "" }), false);
     assert.equal(trackPartnerOutboundClick({ id: "great-value", name: "Great Value Car Rental", referralUrl: "https://greatvaluecarrental.com?rf=DCCX" }), false);
+    assert.equal(startGa4("G-ABC1234567", initialPage), true);
+    assert.equal(scripts.length, 1);
+    assert.equal(trackPartnerOutboundClick({ id: "great-value", name: "Great Value Car Rental", referralUrl: "https://greatvaluecarrental.com?rf=DCCX" }), true);
+    assert.equal(fakeWindow.dataLayer.filter((command) => command[0] === "config").length, 1);
+    assert.equal(stopGa4("G-ABC1234567"), true);
     assert.ok(cookieWrites.some((value) => value.startsWith("_ga=; Max-Age=0")));
     assert.ok(cookieValue.includes("unrelated=keep"));
   } finally {
