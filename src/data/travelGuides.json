@@ -1,0 +1,180 @@
+{
+  "landing": {
+    "language": "en",
+    "seoTitle": "Curaçao Travel & Driving Guides | Drive Curaçao",
+    "description": "Practical, balanced guides to planning a Curaçao trip, getting around and deciding whether a rental car suits your itinerary.",
+    "headline": "Travel & driving guides",
+    "dek": "Useful planning, without assuming every trip needs a car.",
+    "intro": "Start with the places you want to see and how you prefer to travel. These guides help you compare options, ask better questions and make a plan that fits your own trip.",
+    "sectionTitle": "Choose a guide",
+    "sectionIntro": "The first guides are available in English and Dutch. They cover the same decision in each language, with practical steps and official sources for further planning."
+  },
+  "articles": [
+    {
+      "route": "guides/do-you-need-a-car-in-curacao",
+      "path": "/guides/do-you-need-a-car-in-curacao/",
+      "language": "en",
+      "hreflang": "en-CW",
+      "languageLabel": "English",
+      "cardLinkLabel": "Read the guide",
+      "eyebrow": "Travel & driving guide · English",
+      "cardTitle": "Do You Need a Car in Curaçao?",
+      "cardDescription": "A practical way to decide from your route, timing and transport options—not from a blanket rule.",
+      "seoTitle": "Do You Need a Car in Curaçao? A Practical Guide | Drive Curaçao",
+      "description": "A balanced Curaçao car-rental guide: compare a Willemstad-focused stay with multi-stop plans, check other transport options and confirm rental terms directly.",
+      "headline": "Do You Need a Car in Curaçao?",
+      "dek": "A practical decision guide based on where you plan to go, how you want to travel and what you have confirmed in advance.",
+      "intro": "Short answer: not for every trip. A car can make a spread-out itinerary easier to manage, while a stay centred on one area may work with walking and transport you arrange. The useful question is not “Do visitors need a car?” but “Does a car solve a real problem in my plan?”",
+      "sections": [
+        {
+          "heading": "Start with your route, not the rental",
+          "paragraphs": [
+            "Write down the places you actually want to visit, then group them by day and area. If a day includes several separate stops, a car may give you more control over the order and timing. If most of your plans are close to your accommodation, compare walking and arranged rides before adding a vehicle.",
+            "Do not estimate travel time from a list of place names alone. Check the route between your planned stops and confirm current transport options for the times you expect to travel. Curaçao’s official tourism information is a useful starting point; schedules and services should still be checked with the relevant provider."
+          ]
+        },
+        {
+          "heading": "A car may fit your trip when…",
+          "paragraphs": [
+            "The case for a rental is strongest when it makes several parts of your own itinerary simpler. For example:"
+          ],
+          "bullets": [
+            "You want to combine multiple stops in a day and value choosing when to leave each one.",
+            "Your accommodation and planned activities are in different areas, and the transport options you checked do not line up well.",
+            "You are travelling with luggage, children or equipment and have confirmed that the vehicle and pickup arrangement suit your needs.",
+            "Your plans include early, late or less-connected trips for which you have not found a suitable alternative."
+          ]
+        },
+        {
+          "heading": "You may be comfortable without one when…",
+          "paragraphs": [
+            "A car is optional when your plans and your chosen base fit together. Consider a no-car plan if:"
+          ],
+          "bullets": [
+            "You expect to spend most of your time in one compact area, such as central Willemstad.",
+            "Your accommodation or a transport provider has confirmed how you will travel to the places on your list.",
+            "You have checked current public-transport routes and service times for the specific journeys you want to make, including the return trip.",
+            "You would use a car on only a few days; ask rental companies whether a shorter rental period is available rather than assuming it is."
+          ]
+        },
+        {
+          "heading": "Compare the whole plan and confirm the terms",
+          "paragraphs": [
+            "Compare the full cost of the options you can actually use—not just a headline rental price. For a car, ask the rental company for a written breakdown of the quote and clarify any deposit, insurance, fuel, parking or additional-driver terms that matter to you. For a no-car plan, include the transfers and rides you would need. Details vary by provider; do not assume a marketplace listing includes a particular policy or service.",
+            "Before requesting a vehicle, confirm the driver's licence and age requirements, pickup location and hours, insurance terms, deposit, cancellation rules and any accessibility needs directly with the local company. This guide does not set rental-company policies."
+          ]
+        },
+        {
+          "heading": "A five-step decision check",
+          "paragraphs": [
+            "Use this quick check before you request a car or settle on a no-car plan:"
+          ],
+          "steps": [
+            "List your accommodation and the places you genuinely want to visit.",
+            "Group stops into realistic days and check routes between them.",
+            "Ask your accommodation and transport providers what is available for those exact trips and times.",
+            "Compare the complete costs and practicalities of both plans, including luggage, mobility and return journeys.",
+            "If a car solves a clear need, compare available categories and confirm every rental detail with the local company before you rely on it."
+          ]
+        }
+      ],
+      "relatedTitle": "Useful next steps",
+      "relatedLinks": [
+        { "href": "/cars/", "label": "Browse rental cars", "description": "Compare the available vehicle categories for your dates." },
+        { "href": "/car-rental-curacao-airport/", "label": "Curaçao Airport car rental", "description": "Read about planning a rental around arrival at Hato Airport." },
+        { "href": "/rent-a-car-willemstad/", "label": "Rent a car in Willemstad", "description": "Explore the existing Willemstad rental guide." },
+        { "href": "/auto-huren-curacao/", "label": "Auto huren op Curaçao", "description": "Read the existing Dutch-language rental guide." }
+      ],
+      "alternateLabel": "Lees deze gids in het Nederlands",
+      "alternatePath": "/guides/heb-je-een-auto-nodig-op-curacao/",
+      "sourcesIntro": "For current transport information, check these official Curaçao Tourist Board pages and confirm service details with the provider before travelling.",
+      "sources": [
+        { "label": "Curaçao Tourist Board — Getting around", "href": "https://www.curacao.com/en/getting-around" },
+        { "label": "Curaçao Tourist Board — Is the island easy to navigate around?", "href": "https://www.curacao.com/en/questions/getting-around/is-the-island-easy-to-navigate-around" }
+      ]
+    },
+    {
+      "route": "guides/heb-je-een-auto-nodig-op-curacao",
+      "path": "/guides/heb-je-een-auto-nodig-op-curacao/",
+      "language": "nl",
+      "hreflang": "nl-CW",
+      "languageLabel": "Nederlands",
+      "cardLinkLabel": "Lees de gids",
+      "eyebrow": "Reis- en autogids · Nederlands",
+      "cardTitle": "Heb je een auto nodig op Curaçao?",
+      "cardDescription": "Een praktische keuzehulp op basis van je route, reistijden en vervoer dat je vooraf hebt bevestigd.",
+      "seoTitle": "Heb je een auto nodig op Curaçao? Praktische gids | Drive Curaçao",
+      "description": "Een eerlijke keuzehulp voor autohuur op Curaçao: bekijk je verblijf, geplande uitstapjes, andere vervoersopties en huurvoorwaarden voordat je beslist.",
+      "headline": "Heb je een auto nodig op Curaçao?",
+      "dek": "Een praktische keuzehulp op basis van je plannen, je verblijf en vervoer dat je vooraf hebt bevestigd.",
+      "intro": "Kort antwoord: niet altijd. Een auto kan een reis met meerdere bestemmingen makkelijker maken, terwijl een verblijf dat zich vooral op één gebied richt ook zonder huurauto kan werken. De nuttigste vraag is niet “Heeft iedere bezoeker een auto nodig?”, maar “Lost een auto iets op in mijn eigen reisplan?”",
+      "sections": [
+        {
+          "heading": "Begin met je route, niet met de huurauto",
+          "paragraphs": [
+            "Schrijf eerst op welke plekken je echt wilt bezoeken. Deel ze daarna in per dag en per gebied. Als je op één dag verschillende stops wilt combineren, kan een auto meer vrijheid geven in de volgorde en vertrektijd. Liggen je plannen vooral dicht bij je accommodatie, vergelijk dan eerst lopen en vervoer dat je kunt regelen.",
+            "Schat reistijd niet alleen op basis van plaatsnamen. Controleer de route tussen de geplande stops en vraag na welk vervoer op de gewenste tijden beschikbaar is. De officiële toeristische informatie van Curaçao is een goed beginpunt; controleer dienstregelingen en diensten ook bij de betreffende aanbieder."
+          ]
+        },
+        {
+          "heading": "Een auto kan bij je reis passen als…",
+          "paragraphs": [
+            "Een huurauto is vooral nuttig wanneer die meerdere onderdelen van jouw eigen reisplan eenvoudiger maakt. Denk bijvoorbeeld aan:"
+          ],
+          "bullets": [
+            "Je op een dag meerdere plekken wilt bezoeken en zelf wilt bepalen wanneer je vertrekt.",
+            "Je accommodatie en geplande activiteiten in verschillende gebieden liggen, terwijl het vervoer dat je hebt gecontroleerd niet goed aansluit.",
+            "Je met bagage, kinderen of materiaal reist en vooraf hebt bevestigd dat auto en ophaalafspraak bij je behoeften passen.",
+            "Je vroeg, laat of naar minder goed verbonden bestemmingen wilt reizen en daarvoor geen geschikt alternatief hebt gevonden."
+          ]
+        },
+        {
+          "heading": "Je kunt mogelijk zonder auto als…",
+          "paragraphs": [
+            "Een auto is optioneel wanneer je verblijfplaats en je plannen goed op elkaar aansluiten. Een reis zonder huurauto kan passen als:"
+          ],
+          "bullets": [
+            "Je het grootste deel van je tijd in één compact gebied doorbrengt, bijvoorbeeld in het centrum van Willemstad.",
+            "Je accommodatie of een vervoerder heeft bevestigd hoe je naar de geplande plekken reist.",
+            "Je de actuele routes en tijden van het openbaar vervoer hebt gecontroleerd voor de specifieke heen- én terugritten die je wilt maken.",
+            "Je slechts op enkele dagen een auto nodig hebt; vraag verhuurders of een kortere huurperiode mogelijk is en ga daar niet automatisch van uit."
+          ]
+        },
+        {
+          "heading": "Vergelijk het hele plan en bevestig de voorwaarden",
+          "paragraphs": [
+            "Vergelijk de totale kosten van opties die je daadwerkelijk kunt gebruiken, niet alleen een vanafprijs voor autohuur. Vraag bij een auto om een schriftelijke specificatie van de offerte en bespreek voorwaarden die voor jou belangrijk zijn, zoals borg, verzekering, brandstof, parkeren of een extra bestuurder. Neem voor een plan zonder auto ook de benodigde transfers en ritten mee. Details verschillen per aanbieder; ga er niet van uit dat een marketplace-vermelding een bepaalde voorwaarde of dienst garandeert.",
+            "Controleer vóór je een auto aanvraagt rechtstreeks bij het lokale verhuurbedrijf welke eisen gelden voor rijbewijs en leeftijd, waar en wanneer je de auto ophaalt, welke verzekeringsvoorwaarden gelden, hoe borg en annuleren werken en of aan je toegankelijkheidsbehoeften kan worden voldaan. Deze gids bepaalt geen voorwaarden van verhuurbedrijven."
+          ]
+        },
+        {
+          "heading": "Een keuzecheck in vijf stappen",
+          "paragraphs": [
+            "Gebruik deze korte controle voordat je een auto aanvraagt of voor een plan zonder auto kiest:"
+          ],
+          "steps": [
+            "Noteer je accommodatie en de plekken die je echt wilt bezoeken.",
+            "Groepeer stops in haalbare dagen en controleer routes ertussen.",
+            "Vraag je accommodatie en vervoerders wat voor precies die ritten en tijden beschikbaar is.",
+            "Vergelijk de totale kosten en praktische punten van beide plannen, inclusief bagage, mobiliteit en terugritten.",
+            "Lost een auto een duidelijke behoefte op? Vergelijk dan beschikbare autoklassen en bevestig alle huurdetails met het lokale bedrijf voordat je erop rekent."
+          ]
+        }
+      ],
+      "relatedTitle": "Handige vervolgstappen",
+      "relatedLinks": [
+        { "href": "/cars/", "label": "Bekijk huurauto's", "description": "Vergelijk beschikbare autoklassen voor je reisdata." },
+        { "href": "/car-rental-curacao-airport/", "label": "Autohuur op Curaçao Airport", "description": "Lees over het plannen van autohuur rond aankomst op Hato Airport." },
+        { "href": "/rent-a-car-willemstad/", "label": "Een auto huren in Willemstad", "description": "Bekijk de bestaande gids over autohuur in Willemstad." },
+        { "href": "/auto-huren-curacao/", "label": "Auto huren op Curaçao", "description": "Bekijk ook de bestaande Nederlandstalige autohuurgids." }
+      ],
+      "alternateLabel": "Read this guide in English",
+      "alternatePath": "/guides/do-you-need-a-car-in-curacao/",
+      "sourcesIntro": "Raadpleeg voor actuele vervoersinformatie deze officiële pagina’s van de Curaçao Tourist Board en controleer details vóór vertrek bij de aanbieder.",
+      "sources": [
+        { "label": "Curaçao Tourist Board — Openbaar vervoer", "href": "https://www.curacao.com/nl/openbaar-vervoer" },
+        { "label": "Curaçao Tourist Board — Vragen over vervoer", "href": "https://www.curacao.com/nl/questions/getting-around" }
+      ]
+    }
+  ]
+}

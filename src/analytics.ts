@@ -20,6 +20,9 @@ const SAFE_PATHS = new Set([
   "/cheap-car-rental-curacao",
   "/rent-a-car-willemstad",
   "/privacy",
+  "/guides",
+  "/guides/do-you-need-a-car-in-curacao",
+  "/guides/heb-je-een-auto-nodig-op-curacao",
 ]);
 const SAFE_PAGE_TITLES: Record<string, string> = {
   "/": "Drive Curaçao — Rent a Car in Curaçao from Local Companies",
@@ -34,6 +37,9 @@ const SAFE_PAGE_TITLES: Record<string, string> = {
   "/cheap-car-rental-curacao": "Affordable Car Rental in Curaçao | Drive Curaçao",
   "/rent-a-car-willemstad": "Rent a Car in Willemstad | Drive Curaçao",
   "/privacy": "Privacy Policy | Drive Curaçao",
+  "/guides": "Curaçao Travel & Driving Guides | Drive Curaçao",
+  "/guides/do-you-need-a-car-in-curacao": "Do You Need a Car in Curaçao? A Practical Guide | Drive Curaçao",
+  "/guides/heb-je-een-auto-nodig-op-curacao": "Heb je een auto nodig op Curaçao? Praktische gids | Drive Curaçao",
 };
 const SCRIPT_ID = "drivecuracao-ga4-script";
 const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
