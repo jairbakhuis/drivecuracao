@@ -108,6 +108,8 @@ for (const page of pages) {
     `<link rel="canonical" href="${url}" />`
   );
   html = html.replace(/(src|href)="\.\/assets\//g, '$1="/assets/');
+  // Vite emits relative public asset URLs; nested shells need the root favicon.
+  html = html.replace(/href="\.\/(favicon(?:-96|-192)?\.(?:png|ico))"/g, 'href="/$1"');
   const staticFallback = `<noscript><main><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p><p><a href="/cars/">Browse Curaçao rental cars</a></p></main></noscript>`;
   html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${staticFallback}`);
 
