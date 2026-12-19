@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AnalyticsConsentProvider } from "./components/AnalyticsConsent";
+import "./fonts.css";
 import "./styles.css";
 
 // Support the GitHub Pages SPA redirect (see public/404.html): a deep link
