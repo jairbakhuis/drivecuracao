@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, todayPlus } from "../src/utils.ts";
 import {
@@ -150,6 +151,30 @@ test("repeated partner navigation at the current hash scrolls instead of doing n
   }
 });
 
+test("bilingual driving guides keep accident and roadside contacts distinct", () => {
+  const content = JSON.parse(readFileSync(new URL("../src/data/travelGuides.json", import.meta.url), "utf8"));
+  const guides = content.articles.filter((article) => article.hreflangGroup === "driving-curacao");
+  assert.deepEqual(guides.map((article) => article.language).sort(), ["en", "nl"]);
+
+  for (const guide of guides) {
+    const text = JSON.stringify(guide);
+    assert.match(text, /\+5999 465 0896/);
+    assert.doesNotMatch(text, /\+5999 465-089/);
+    assert.match(text, /9233/);
+    assert.match(text, /\+5999 461 3282/);
+    assert.match(text, /0800-1199/);
+    assert.ok(guide.sources.some((source) => source.href === "https://www.wegenwacht.cw/contact/"));
+    assert.ok(guide.sources.some((source) => source.href === "https://forensyscuracao.com/"));
+  }
+
+  const english = JSON.stringify(guides.find((guide) => guide.language === "en"));
+  const dutch = JSON.stringify(guides.find((guide) => guide.language === "nl"));
+  assert.match(english, /Do not assume roadside assistance.*included/);
+  assert.match(english, /not medical response or roadside vehicle assistance/);
+  assert.match(dutch, /Ga er niet van uit dat pechhulp.*automatisch bij een huurcontract zijn inbegrepen/);
+  assert.match(dutch, /geen ambulance- of pechhulpdienst/);
+});
+
 test("live marketplace category requests keep the existing API contract", async () => {
   const originalFetch = globalThis.fetch;
   let request;
@@ -284,6 +309,8 @@ test("GA4 referrers expose only the previous safe page or an external origin", (
   assert.equal(getSafePageTitle("/guides/heb-je-een-auto-nodig-op-curacao", "Personal title"), "Heb je een auto nodig op Curaçao? Praktische gids | Drive Curaçao");
   assert.equal(getSafePageTitle("/guides/renting-a-car-at-curacao-airport/", "Personal title"), "Renting a Car at Curaçao Airport: A Complete Guide | Drive Curaçao");
   assert.equal(getSafePageTitle("/guides/auto-huren-op-curacao-airport", "Personal title"), "Auto huren op Curaçao Airport: Alles wat je moet weten | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/driving-in-curacao/", "Personal title"), "Driving in Curaçao: What Tourists Need to Know | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/autorijden-op-curacao", "Personal title"), "Autorijden op Curaçao: Alles wat toeristen moeten weten | Drive Curaçao");
   assert.equal(getSafePageTitle("/customer/roel@example.com", "Personal content"), "Drive Curaçao");
 });
 
