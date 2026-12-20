@@ -1,14 +1,6 @@
 import { useId, useState } from "react";
-import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, CarTier, carTier } from "../api";
+import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, OfferTier, OfferInsuranceOption, offerTier, luggageLabel } from "../api";
 import CategoryImage from "./CategoryImage";
-
-/** Optional peace-of-mind option surfaced for this class (see insuranceOption). */
-export interface CardInsurance {
-  sameAsBest: boolean;      // does the cheapest partner already offer it?
-  priceFrom: number;        // the insurance-offering partner's daily rate
-  currency: string;         // that partner's native currency
-  onBook: () => void;       // open booking for that partner (extra pre-selected)
-}
 
 function Spec({ icon, label }: { icon: JSX.Element; label: string }) {
   return <span className="spec">{icon}{label}</span>;
@@ -27,14 +19,12 @@ function transmissionLabel(t: string | null): string | null {
 }
 
 export function SpecsRow({ specs }: { specs?: Specs }) {
-  if (!specs) return null;
-  const trans = transmissionLabel(specs.transmission);
+  const trans = transmissionLabel(specs?.transmission ?? null);
   const items: JSX.Element[] = [];
-  if (specs.seats) items.push(<Spec key="s" icon={<IconSeat />} label={`${specs.seats}`} />);
-  if (specs.luggage) items.push(<Spec key="b" icon={<IconBag />} label={`${specs.luggage}`} />);
+  if (specs?.seats) items.push(<Spec key="s" icon={<IconSeat />} label={`${specs.seats}`} />);
+  items.push(<Spec key="b" icon={<IconBag />} label={luggageLabel(specs)} />);
   if (trans) items.push(<Spec key="t" icon={<IconGear />} label={trans} />);
-  if (specs.aircon) items.push(<Spec key="a" icon={<IconSnow />} label="A/C" />);
-  if (items.length === 0) return null;
+  if (specs?.aircon) items.push(<Spec key="a" icon={<IconSnow />} label="A/C" />);
   return <div className="cat-specs">{items}</div>;
 }
 
@@ -55,26 +45,74 @@ export function RatingBadge({ rating }: { rating?: CardRating | null }) {
   );
 }
 
+function OfferInsuranceDetails({
+  options,
+  displayCurrency,
+  disabled,
+  offerLabel,
+  onSelect,
+}: {
+  options: OfferInsuranceOption[];
+  displayCurrency: DisplayCurrency;
+  disabled?: boolean;
+  offerLabel: string;
+  onSelect: (extraId: string) => void;
+}) {
+  if (options.length === 0) return <p className="cat-offer-insurance-none">No additional insurance listed</p>;
+  return (
+    <div className="cat-offer-insurance-list" role="group" aria-label={`Applicable insurance options for ${offerLabel}`}>
+      <span className="cat-offer-insurance-title"><IconShield /> Insurance options</span>
+      {options.map(({ extra, currency }) => (
+        <div className="cat-offer-insurance-option" key={extra.id}>
+          <div className="cat-offer-insurance-copy">
+            <strong>{extra.name}</strong>
+            <span>
+              {extra.daily_rate != null
+                ? `+ ${displayPrice(extra.daily_rate, currency, displayCurrency)}/day`
+                : extra.flat_fee != null
+                  ? `+ ${displayPrice(extra.flat_fee, currency, displayCurrency)} one-time`
+                  : "Price on request"}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="cat-offer-insurance-select"
+            aria-label={`Select ${offerLabel} with ${extra.name}`}
+            disabled={disabled}
+            onClick={() => onSelect(extra.id)}
+          >
+            Choose with insurance
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function CategoryCard({
-  offer, offers, onBook, disabled, title, displayCurrency, insurance, rating, tier,
+  offer, offers, lowestPriceOffer, onBook, disabled, title, displayCurrency, rating, ratingForOffer, insuranceForOffer, tier,
 }: {
   offer: CategoryOffer;
   offers?: CategoryOffer[];
-  onBook: (o: CategoryOffer) => void;
+  lowestPriceOffer?: CategoryOffer | null;
+  onBook: (o: CategoryOffer, preselectExtraId?: string) => void;
   disabled?: boolean;
   title?: string;
   displayCurrency: DisplayCurrency;
-  insurance?: CardInsurance;
   rating?: CardRating | null;
-  tier?: CarTier | null;
+  ratingForOffer?: (o: CategoryOffer) => CardRating | null;
+  insuranceForOffer?: (o: CategoryOffer) => OfferInsuranceOption[];
+  tier?: OfferTier | null;
 }) {
   const offerChoices = offers?.length ? offers : [offer];
+  const priceOffer = lowestPriceOffer === undefined ? offer : lowestPriceOffer;
+  const summaryOffer = priceOffer ?? offer;
   const [offersOpen, setOffersOpen] = useState(false);
   const offersId = useId();
-  const offerTiers = offerChoices.map((choice) => carTier(choice.specs?.year));
+  const offerTiers = offerChoices.map(offerTier);
   const firstTierKey = offerTiers[0]?.key;
   const displayTier = offerTiers.every((choiceTier) => choiceTier?.key === firstTierKey) ? tier : null;
-  const hasPrice = offer.from_price != null;
+  const hasPrice = priceOffer?.from_price != null;
   return (
     <article className="cat-card">
       <div className="cat-media">
@@ -86,27 +124,27 @@ export default function CategoryCard({
         <span className="cat-representative">Representative vehicle</span>
         <span className="cat-tag">Local partner</span>
         {displayTier && (
-          <span className={`cat-tier cat-tier--${displayTier.key}`} title={displayTier.blurb || displayTier.label}>{displayTier.label}</span>
+          <span className={`cat-tier cat-tier--${displayTier.key}`} title={displayTier.label}>{displayTier.label}</span>
         )}
       </div>
       <div className="cat-body">
         <div className="cat-head">
           <h3>{title || offer.name}</h3>
-          <RatingBadge rating={rating} />
+          {offerChoices.length === 1 && <RatingBadge rating={rating} />}
         </div>
         <p className="cat-similar">Request this category — final car confirmed by the local rental company</p>
-        <SpecsRow specs={offer.specs} />
-        {offer.description && <p className="cat-desc">{offer.description}</p>}
+        <SpecsRow specs={summaryOffer.specs} />
+        {summaryOffer.description && <p className="cat-desc">{summaryOffer.description}</p>}
 
-        {/* Peace-of-mind option: shown only when a partner in this class offers
-            insurance. Cheapest stays the default; this is the optional trigger. */}
-        {insurance && insurance.sameAsBest && (
-          <span className="cat-ins-chip"><IconShield /> Insurance option available</span>
-        )}
-        {insurance && !insurance.sameAsBest && (
-          <button className="cat-ins-upsell" disabled={disabled} onClick={insurance.onBook}>
-            <IconShield /> With full insurance — from {displayPrice(insurance.priceFrom, insurance.currency, displayCurrency)}/day
-          </button>
+        {/* Per-offer insurance is shown here for single-offer categories and in each chooser row otherwise. */}
+        {offerChoices.length === 1 && (
+          <OfferInsuranceDetails
+            options={insuranceForOffer?.(offerChoices[0]) ?? []}
+            displayCurrency={displayCurrency}
+            disabled={disabled}
+            offerLabel={title || offer.name}
+            onSelect={(extraId) => onBook(offerChoices[0], extraId)}
+          />
         )}
 
         <div className="cat-foot">
@@ -115,7 +153,7 @@ export default function CategoryCard({
               <>
                 <div className="cat-price-main">
                   <span className="cat-price-from">From</span>
-                  <b>{displayPrice(offer.from_price!, offer.currency, displayCurrency)}<span className="cat-per">/day</span></b>
+                  <b>{displayPrice(priceOffer!.from_price!, priceOffer!.currency, displayCurrency)}<span className="cat-per">/day</span></b>
                 </div>
                 <span className="cat-price-note">No payment today</span>
               </>
@@ -143,7 +181,8 @@ export default function CategoryCard({
                 hidden={!offersOpen}
               >
                 {offerChoices.map((choice, index) => {
-                  const choiceTier = carTier(choice.specs?.year);
+                  const choiceTier = offerTier(choice);
+                  const insuranceOptions = insuranceForOffer?.(choice) ?? [];
                   return (
                   <div className="cat-offer-option" key={`${choice.tenant_id}-${index}`}>
                     <div className="cat-offer-option-head">
@@ -157,8 +196,16 @@ export default function CategoryCard({
                         )}
                       </strong>
                     </div>
+                    <div className="cat-offer-rating"><RatingBadge rating={ratingForOffer?.(choice) ?? null} /></div>
                     <SpecsRow specs={choice.specs} />
                     {choice.description && <p className="cat-offer-description">{choice.description}</p>}
+                    <OfferInsuranceDetails
+                      options={insuranceOptions}
+                      displayCurrency={displayCurrency}
+                      disabled={disabled}
+                      offerLabel={`${title || offer.name} offer ${index + 1}`}
+                      onSelect={(extraId) => { setOffersOpen(false); onBook(choice, extraId); }}
+                    />
                     <button
                       type="button"
                       className="btn btn-teal cat-offer-select"

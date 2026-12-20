@@ -662,11 +662,11 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 .cars-page { background: #F6F1E3; }
 .cats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
+  align-items: start;
   gap: 24px;
 }
 .cat-card {
-  height: 100%;
+  height: auto;
   min-width: 0;
   background: #fff;
   border: 1px solid rgba(11, 58, 58, 0.2);
@@ -869,6 +869,53 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
   font-size: 13px;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+.cat-offer-rating .cat-rating { font-size: 11px; }
+.cat-offer-insurance-list {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(11, 58, 58, 0.14);
+  border-radius: 10px;
+  background: #f8faf8;
+}
+.cat-offer-insurance-title {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cat-offer-insurance-option {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(11, 58, 58, 0.12);
+}
+.cat-offer-insurance-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.cat-offer-insurance-copy span { color: var(--muted); font-weight: 700; }
+.cat-offer-insurance-select {
+  min-height: 40px;
+  border: 1px solid rgba(11, 58, 58, 0.24);
+  border-radius: 9px;
+  background: #e7f2ed;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 750;
+  cursor: pointer;
+}
+.cat-offer-insurance-select:hover:not(:disabled) { background: #d5e9df; }
+.cat-offer-insurance-select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cat-offer-insurance-select:disabled { cursor: not-allowed; opacity: 0.58; }
+.cat-offer-insurance-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 .cat-offer-select {
   display: inline-flex;

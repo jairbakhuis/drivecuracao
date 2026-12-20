@@ -16,6 +16,11 @@ export interface Specs {
   year?: number | null;
 }
 
+/** A shopper-facing luggage value, including a truthful fallback when absent. */
+export function luggageLabel(specs?: Specs): string {
+  return specs?.luggage == null ? "Not specified" : String(specs.luggage);
+}
+
 /**
  * Age tier for the representative (cheapest) car in a class. Sets the
  * expectation that a budget price means an older — but maintained — car, so
@@ -56,6 +61,19 @@ export interface CategoryOffer {
   specs?: Specs;
 }
 
+export interface OfferTier {
+  key: "value" | "standard" | "newer";
+  label: string;
+}
+
+/** Prefer the marketplace's explicit tier; infer from year only for older API rows. */
+export function offerTier(offer: Pick<CategoryOffer, "tier" | "specs">): OfferTier | null {
+  const key = offer.tier ?? carTier(offer.specs?.year)?.key;
+  if (!key) return null;
+  const labels: Record<OfferTier["key"], string> = { value: "Value", standard: "Standard", newer: "Newer" };
+  return { key, label: labels[key] };
+}
+
 export interface NotableExtra {
   id: string;
   name: string;
@@ -82,6 +100,54 @@ export interface PartnerReqs {
   avg_rating?: number | null;
   /** Number of published reviews behind avg_rating. */
   review_count?: number;
+}
+
+export interface OfferInsuranceOption {
+  extra: NotableExtra;
+  currency: string;
+}
+
+const INSURANCE_CATEGORY_ALIASES: Record<string, string[]> = {
+  compact: ["compact", "small car"],
+  suv: ["suv"],
+  sedan: ["sedan", "large car"],
+  van: ["van", "minivan"],
+  pickup: ["pickup", "truck"],
+};
+
+function normalizeWords(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Return only insurance/protection extras that apply to this offer's category. */
+export function insuranceExtrasForOffer(
+  offer: CategoryOffer,
+  partners: Record<string, PartnerReqs>,
+  allOffers: CategoryOffer[] = [offer]
+): OfferInsuranceOption[] {
+  const partner = partners[offer.tenant_id];
+  if (!partner) return [];
+  const categoryKeys = new Map<string, string[]>();
+  for (const candidate of allOffers) {
+    const rawCategory = candidate.category_name || candidate.name;
+    const bucket = categoryBucketExact(rawCategory);
+    const key = bucket ?? `name:${normalizeWords(rawCategory)}`;
+    const terms = categoryKeys.get(key) ?? [];
+    terms.push(normalizeWords(rawCategory));
+    if (bucket) terms.push(normalizeWords(bucketLabel(bucket)));
+    terms.push(...(INSURANCE_CATEGORY_ALIASES[key] ?? []));
+    categoryKeys.set(key, terms);
+  }
+  const currentKey = categoryBucketExact(offer.category_name || offer.name) ?? `name:${normalizeWords(offer.category_name || offer.name)}`;
+  const allTerms = [...categoryKeys.entries()].flatMap(([key, terms]) => terms.map((term) => ({ key, term })));
+  return (partner.notable_extras ?? [])
+    .filter((extra) => /\b(insurance|protection|coverage|cover|deductible|collision|damage waiver|cdw|ldw|sli|pai|liability)\b/i.test(extra.name))
+    .filter((extra) => {
+      const name = ` ${normalizeWords(extra.name)} `;
+      const mentioned = new Set(allTerms.filter(({ term }) => term && name.includes(` ${term} `)).map(({ key }) => key));
+      return mentioned.size === 0 || mentioned.has(currentKey);
+    })
+    .map((extra) => ({ extra, currency: partner.currency || offer.currency }));
 }
 
 /** Rating shown on a class card — the booking partner's verified rating. */
@@ -227,13 +293,14 @@ export interface InsuranceOption { offer: CategoryOffer; extra: NotableExtra }
 
 export function insuranceOption(
   group: CategoryGroup,
-  partners: Record<string, PartnerReqs>
+  partners: Record<string, PartnerReqs>,
+  allOffers: CategoryOffer[] = group.alternatives
 ): InsuranceOption | null {
   let best: InsuranceOption | null = null;
   for (const o of group.alternatives) {
-    const extra = partners[o.tenant_id]?.notable_extras?.[0];
+    const extra = insuranceExtrasForOffer(o, partners, allOffers)[0]?.extra;
     if (!extra) continue;
-    if (!best || (o.from_price ?? Infinity) < (best.offer.from_price ?? Infinity)) {
+    if (!best || normalizedPrice(o) < normalizedPrice(best.offer)) {
       best = { offer: o, extra };
     }
   }
@@ -256,27 +323,45 @@ export interface CategoryGroup {
   classKey: string;
   /** Clean customer-facing title, e.g. "Compact", "SUV". */
   title: string;
-  /** Best-ranked offer in the category, used for the card summary. */
+  /** Rating-adjusted representative offer; never used to calculate the category minimum. */
   best: CategoryOffer;
+  /** Actual lowest daily rate after converting every offer to USD, regardless of rating rank. */
+  lowestPriceOffer: CategoryOffer | null;
   /** All individual partner/tier offers in the category, best first. */
   alternatives: CategoryOffer[];
 }
 
 const cheapestFirst = (a: CategoryOffer, b: CategoryOffer) =>
-  (a.from_price ?? Infinity) - (b.from_price ?? Infinity);
+  normalizedPrice(a) - normalizedPrice(b);
+
+function normalizedPrice(offer: CategoryOffer): number {
+  return offer.from_price == null || !Number.isFinite(offer.from_price)
+    ? Infinity
+    : convertPrice(offer.from_price, offer.currency, "USD");
+}
+
+/** Find the real lowest-priced offer independently of rating-adjusted ranking. */
+export function lowestPricedOffer(offers: CategoryOffer[]): CategoryOffer | null {
+  return offers.reduce<CategoryOffer | null>((lowest, candidate) => {
+    const candidatePrice = normalizedPrice(candidate);
+    if (!Number.isFinite(candidatePrice)) return lowest;
+    return lowest == null || candidatePrice < normalizedPrice(lowest) ? candidate : lowest;
+  }, null);
+}
 
 /**
  * Effective price used to RANK offers — real price nudged down slightly for a
  * strongly-rated partner, so quality wins some placements instead of a pure
  * race to the bottom (MARKETPLACE_PLAN §3b: don't rank on price alone). The
- * displayed price is always the real `from_price`; this only affects ordering.
+ * the USD-normalized category minimum is calculated separately and never uses
+ * this rating adjustment.
  *
  * Conservative and self-disabling: a partner needs ≥3 reviews to earn any
  * boost, and the boost is capped at 6% (a 4.5★ partner competes as if ~5%
  * cheaper). With no reviews yet, the boost is 0 → identical to cheapest-first.
  */
 function rankPrice(o: CategoryOffer, partners?: Record<string, PartnerReqs>): number {
-  const price = o.from_price ?? Infinity;
+  const price = normalizedPrice(o);
   if (!partners || !isFinite(price)) return price;
   const p = partners[o.tenant_id];
   if (!p || p.avg_rating == null || !p.review_count || p.review_count < 3) return price;
@@ -312,14 +397,21 @@ export function groupOffers(
   const out: CategoryGroup[] = [];
   for (const [key, { classKey, title, members }] of groups) {
     members.sort(blendedFirst);
-    out.push({ key, classKey, title, best: members[0], alternatives: members });
+    out.push({
+      key,
+      classKey,
+      title,
+      best: members[0],
+      lowestPriceOffer: lowestPricedOffer(members),
+      alternatives: members,
+    });
   }
 
   // Order categories by their lowest available real price. Tier variants stay
   // together inside each category card.
   const classMin = new Map<string, number>();
   for (const g of out) {
-    const p = g.best.from_price ?? Infinity;
+    const p = g.lowestPriceOffer ? normalizedPrice(g.lowestPriceOffer) : Infinity;
     if (!classMin.has(g.classKey) || p < classMin.get(g.classKey)!) classMin.set(g.classKey, p);
   }
   out.sort((a, b) =>
