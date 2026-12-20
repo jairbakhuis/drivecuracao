@@ -14,7 +14,7 @@
       "route": "guides/do-you-need-a-car-in-curacao",
       "path": "/guides/do-you-need-a-car-in-curacao/",
       "language": "en",
-      "hreflang": "en-CW",
+      "hreflang": "en",
       "languageLabel": "English",
       "cardLinkLabel": "Read the guide",
       "eyebrow": "Travel & driving guide · English",
@@ -31,6 +31,13 @@
           "paragraphs": [
             "Write down the places you actually want to visit, then group them by day and area. If a day includes several separate stops, a car may give you more control over the order and timing. If most of your plans are close to your accommodation, compare walking and arranged rides before adding a vehicle.",
             "Do not estimate travel time from a list of place names alone. Check the route between your planned stops and confirm current transport options for the times you expect to travel. Curaçao’s official tourism information is a useful starting point; schedules and services should still be checked with the relevant provider."
+          ]
+        },
+        {
+          "heading": "Make it concrete with Curaçao places and transport",
+          "paragraphs": [
+            "A day around Punda in Willemstad is a different plan from an outing that includes a beach or nature site. The Curaçao Tourist Board has destination pages for Punda, Cas Abao, Playa Kenepa (Playa Grandi), Playa Lagun, Christoffel Park and Shete Boka National Park. Put the exact places on your map and check a return journey for each; a destination listing does not tell you whether a bus or taxi will serve your preferred time.",
+            "Possible plans to compare include walking around a compact Willemstad day, arranging a ride for a beach or park visit, or renting a car for a day with several stops. At Curaçao International Airport (Hato), compare a confirmed rental-car pickup with a transfer arranged to your accommodation. The airport lists car-rental information, but pickup location, hours and any transfer are provider-specific—confirm them directly rather than assuming they are included."
           ]
         },
         {
@@ -87,17 +94,22 @@
       ],
       "alternateLabel": "Lees deze gids in het Nederlands",
       "alternatePath": "/guides/heb-je-een-auto-nodig-op-curacao/",
-      "sourcesIntro": "For current transport information, check these official Curaçao Tourist Board pages and confirm service details with the provider before travelling.",
+      "sourcesIntro": "These official visitor pages identify the places and transport information mentioned above. Check current routes, service times and pickup arrangements with the relevant operator or rental company.",
       "sources": [
         { "label": "Curaçao Tourist Board — Getting around", "href": "https://www.curacao.com/en/getting-around" },
-        { "label": "Curaçao Tourist Board — Is the island easy to navigate around?", "href": "https://www.curacao.com/en/questions/getting-around/is-the-island-easy-to-navigate-around" }
+        { "label": "Curaçao Tourist Board — Alternative forms of transportation", "href": "https://www.curacao.com/en/questions/getting-around/what-are-alternative-forms-of-transportation-on-the-island" },
+        { "label": "Curaçao Tourist Board — Punda, Willemstad", "href": "https://www.curacao.com/en/activity/punda-willemstad" },
+        { "label": "Curaçao Tourist Board — Curaçao beaches", "href": "https://www.curacao.com/en/questions/activities/what-are-the-top-beaches-in-curacao" },
+        { "label": "Curaçao Tourist Board — Christoffel Park", "href": "https://www.curacao.com/en/activity/christoffel-park" },
+        { "label": "Curaçao Tourist Board — Shete Boka National Park", "href": "https://www.curacao.com/en/activity/shete-boka-national-park" },
+        { "label": "Curaçao International Airport — Car rentals", "href": "https://curacao-airport.com/explore/?tab=car-rentals" }
       ]
     },
     {
       "route": "guides/heb-je-een-auto-nodig-op-curacao",
       "path": "/guides/heb-je-een-auto-nodig-op-curacao/",
       "language": "nl",
-      "hreflang": "nl-CW",
+      "hreflang": "nl",
       "languageLabel": "Nederlands",
       "cardLinkLabel": "Lees de gids",
       "eyebrow": "Reis- en autogids · Nederlands",
@@ -114,6 +126,13 @@
           "paragraphs": [
             "Schrijf eerst op welke plekken je echt wilt bezoeken. Deel ze daarna in per dag en per gebied. Als je op één dag verschillende stops wilt combineren, kan een auto meer vrijheid geven in de volgorde en vertrektijd. Liggen je plannen vooral dicht bij je accommodatie, vergelijk dan eerst lopen en vervoer dat je kunt regelen.",
             "Schat reistijd niet alleen op basis van plaatsnamen. Controleer de route tussen de geplande stops en vraag na welk vervoer op de gewenste tijden beschikbaar is. De officiële toeristische informatie van Curaçao is een goed beginpunt; controleer dienstregelingen en diensten ook bij de betreffende aanbieder."
+          ]
+        },
+        {
+          "heading": "Maak het concreet met Curaçaose bestemmingen en vervoer",
+          "paragraphs": [
+            "Een dag rond Punda in Willemstad is een ander plan dan een uitstap naar een strand of natuurgebied. De Curaçao Tourist Board heeft aparte bestemmingspagina’s voor Punda, Cas Abao, Playa Kenepa (Playa Grandi), Playa Lagun, Christoffel Park en Shete Boka National Park. Zet de precieze plekken op de kaart en controleer ook de terugrit; een bestemmingspagina zegt niet of een bus of taxi op jouw gewenste tijd beschikbaar is.",
+            "Vergelijk bijvoorbeeld een wandeldag in een compact deel van Willemstad, een vooraf geregelde rit naar een strand of park, en een huurauto voor een dag met meerdere stops. Bij Curaçao International Airport (Hato) kun je een bevestigde ophaalafspraak voor een huurauto vergelijken met een vooraf geregelde rit naar je accommodatie. De luchthaven heeft informatie over autoverhuur, maar ophaallocatie, tijden en eventuele transfers verschillen per aanbieder. Bevestig die rechtstreeks en ga er niet van uit dat ze inbegrepen zijn."
           ]
         },
         {
@@ -170,10 +189,15 @@
       ],
       "alternateLabel": "Read this guide in English",
       "alternatePath": "/guides/do-you-need-a-car-in-curacao/",
-      "sourcesIntro": "Raadpleeg voor actuele vervoersinformatie deze officiële pagina’s van de Curaçao Tourist Board en controleer details vóór vertrek bij de aanbieder.",
+      "sourcesIntro": "Deze officiële informatiepagina’s helpen de genoemde bestemmingen en vervoersopties te controleren. Vraag actuele routes, tijden en ophaalafspraken na bij de vervoerder of het verhuurbedrijf.",
       "sources": [
         { "label": "Curaçao Tourist Board — Openbaar vervoer", "href": "https://www.curacao.com/nl/openbaar-vervoer" },
-        { "label": "Curaçao Tourist Board — Vragen over vervoer", "href": "https://www.curacao.com/nl/questions/getting-around" }
+        { "label": "Curaçao Tourist Board — Andere vervoersmogelijkheden", "href": "https://www.curacao.com/nl/questions/getting-around/what-are-alternative-forms-of-transportation-on-the-island" },
+        { "label": "Curaçao Tourist Board — Punda, Willemstad", "href": "https://www.curacao.com/nl/activity/punda-willemstad" },
+        { "label": "Curaçao Tourist Board — Stranden van Curaçao", "href": "https://www.curacao.com/nl/questions/activities/what-are-the-top-beaches-in-curacao" },
+        { "label": "Curaçao Tourist Board — Christoffel Park", "href": "https://www.curacao.com/nl/activity/christoffel-park" },
+        { "label": "Curaçao Tourist Board — Shete Boka National Park", "href": "https://www.curacao.com/nl/activity/shete-boka-national-park" },
+        { "label": "Curaçao International Airport — Autoverhuur", "href": "https://curacao-airport.com/explore/?tab=car-rentals" }
       ]
     }
   ]

@@ -168,7 +168,7 @@ const guideAlternates = [
     language: article.hreflang,
     url: `https://drivecuracao.com/${article.route}/`,
   })),
-  { language: "x-default", url: "https://drivecuracao.com/guides/" },
+  { language: "x-default", url: "https://drivecuracao.com/guides/do-you-need-a-car-in-curacao/" },
 ];
 
 for (const article of guideContent.articles) {

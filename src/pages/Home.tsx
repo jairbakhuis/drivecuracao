@@ -273,8 +273,9 @@ export default function Home() {
               <Link className="quote reveal" to="/car-rental-curacao-airport"><h3>Curaçao airport car rental</h3><p>Request airport pickup for Hato International Airport arrivals.</p></Link>
               <Link className="quote reveal" to="/cheap-car-rental-curacao"><h3>Cheap car rental Curaçao</h3><p>Compare affordable categories and keep your island transport cost lower.</p></Link>
             </div>
-            <div style={{ textAlign: "center", marginTop: 22 }}>
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 22 }}>
               <Link className="btn btn-ghost" to="/rent-a-car-willemstad">Rent a car in Willemstad →</Link>
+              <Link className="btn btn-teal" to="/guides/">Travel &amp; Driving Guides →</Link>
             </div>
           </div>
         </section>
