@@ -802,6 +802,76 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 }
 .cat-book-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .cat-book-button:disabled { cursor: not-allowed; opacity: 0.58; }
+.cat-offer-options {
+  display: grid;
+  gap: 10px;
+}
+.cat-offer-options[hidden] { display: none; }
+.cat-offer-option {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid rgba(11, 58, 58, 0.18);
+  border-radius: 12px;
+  background: #fff;
+}
+.cat-offer-option-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cat-offer-option-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cat-offer-option-price {
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cat-offer-option-price .cat-per {
+  margin-left: 3px;
+  font-size: 12px;
+}
+.cat-offer-option .cat-specs {
+  margin: 0;
+  gap: 6px;
+}
+.cat-offer-option .spec {
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.cat-offer-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.cat-offer-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid rgba(11, 58, 58, 0.25);
+  border-radius: 9px;
+  background: #f6f1e3;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+.cat-offer-select:hover:not(:disabled) { background: var(--gold); }
+.cat-offer-select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.cat-offer-select:disabled { cursor: not-allowed; opacity: 0.58; }
 
 @media (max-width: 980px) {
   .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -810,6 +880,8 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
   .cats { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cat-media { min-height: 210px; }
   .cat-body { padding: 18px; }
+  .cat-offer-option-head { align-items: flex-start; flex-direction: column; }
+  .cat-offer-option-price { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cat-card { transition: none; }

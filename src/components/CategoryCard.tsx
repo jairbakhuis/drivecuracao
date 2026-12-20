@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, CarTier } from "../api";
 import CategoryImage from "./CategoryImage";
 
@@ -55,9 +56,10 @@ export function RatingBadge({ rating }: { rating?: CardRating | null }) {
 }
 
 export default function CategoryCard({
-  offer, onBook, disabled, title, displayCurrency, insurance, rating, tier,
+  offer, offers, onBook, disabled, title, displayCurrency, insurance, rating, tier,
 }: {
   offer: CategoryOffer;
+  offers?: CategoryOffer[];
   onBook: (o: CategoryOffer) => void;
   disabled?: boolean;
   title?: string;
@@ -66,6 +68,9 @@ export default function CategoryCard({
   rating?: CardRating | null;
   tier?: CarTier | null;
 }) {
+  const offerChoices = offers?.length ? offers : [offer];
+  const [offersOpen, setOffersOpen] = useState(false);
+  const offersId = useId();
   const hasPrice = offer.from_price != null;
   return (
     <article className="cat-card">
@@ -115,14 +120,61 @@ export default function CategoryCard({
               <b style={{ fontSize: 16 }}>On request</b>
             )}
           </div>
-          <button
-            className="btn btn-teal cat-book-button"
-            aria-label={`Request a ${title || offer.name} car`}
-            disabled={disabled}
-            onClick={() => onBook(offer)}
-          >
-            Request car
-          </button>
+          {offerChoices.length > 1 ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-teal cat-book-button cat-offers-toggle"
+                aria-expanded={offersOpen}
+                aria-controls={offersId}
+                disabled={disabled}
+                onClick={() => setOffersOpen((open) => !open)}
+              >
+                {offersOpen ? "Hide offers" : `Choose from ${offerChoices.length} offers`}
+              </button>
+              <div
+                id={offersId}
+                className="cat-offer-options"
+                role="group"
+                aria-label={`Available offers for ${title || offer.name}`}
+                hidden={!offersOpen}
+              >
+                {offerChoices.map((choice, index) => (
+                  <div className="cat-offer-option" key={`${choice.tenant_id}-${index}`}>
+                    <div className="cat-offer-option-head">
+                      <span className="cat-offer-option-label">Partner offer {index + 1}</span>
+                      <strong className="cat-offer-option-price">
+                        {choice.from_price == null ? "Price on request" : (
+                          <>From {displayPrice(choice.from_price, choice.currency, displayCurrency)}<span className="cat-per">/day</span></>
+                        )}
+                      </strong>
+                    </div>
+                    <SpecsRow specs={choice.specs} />
+                    {choice.description && <p className="cat-offer-description">{choice.description}</p>}
+                    <button
+                      type="button"
+                      className="btn btn-teal cat-offer-select"
+                      aria-label={`Select offer ${index + 1} for ${title || offer.name}`}
+                      disabled={disabled}
+                      onClick={() => { setOffersOpen(false); onBook(choice); }}
+                    >
+                      Select offer
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-teal cat-book-button"
+              aria-label={`Request a ${title || offer.name} car`}
+              disabled={disabled}
+              onClick={() => onBook(offerChoices[0])}
+            >
+              Request car
+            </button>
+          )}
         </div>
       </div>
     </article>

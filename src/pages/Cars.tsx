@@ -201,6 +201,7 @@ export default function Cars() {
                     <CategoryCard
                       key={g.key}
                       offer={g.best}
+                      offers={g.alternatives}
                       title={g.title}
                       disabled={!datesValid}
                       displayCurrency={displayCurrency}
