@@ -163,13 +163,25 @@ pages.push({
   staticContent: renderGuideLanding(),
 });
 
-const guideAlternates = [
-  ...guideContent.articles.map((article) => ({
-    language: article.hreflang,
-    url: `https://drivecuracao.com/${article.route}/`,
-  })),
-  { language: "x-default", url: "https://drivecuracao.com/guides/do-you-need-a-car-in-curacao/" },
-];
+function getGuideAlternates(article) {
+  const group = guideContent.articles.filter((candidate) => candidate.hreflangGroup === article.hreflangGroup);
+  const fallback = group.find((candidate) => candidate.language === "en");
+  const languages = group.map((candidate) => candidate.hreflang);
+  if (!article.hreflangGroup || !fallback || !languages.includes("en") || !languages.includes("nl")) {
+    throw new Error(`Guide translation group is incomplete: ${article.hreflangGroup || article.route}`);
+  }
+  if (new Set(languages).size !== languages.length) {
+    throw new Error(`Guide translation group has duplicate hreflang values: ${article.hreflangGroup}`);
+  }
+
+  return [
+    ...group.map((candidate) => ({
+      language: candidate.hreflang,
+      url: `https://drivecuracao.com/${candidate.route}/`,
+    })),
+    { language: "x-default", url: `https://drivecuracao.com/${fallback.route}/` },
+  ];
+}
 
 for (const article of guideContent.articles) {
   pages.push({
@@ -178,7 +190,7 @@ for (const article of guideContent.articles) {
     description: article.description,
     image: "/images/hero-how.jpg",
     language: article.language,
-    alternates: guideAlternates,
+    alternates: getGuideAlternates(article),
     staticContent: renderGuideArticle(article),
   });
 }

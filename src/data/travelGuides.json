@@ -12,6 +12,7 @@
   "articles": [
     {
       "route": "guides/do-you-need-a-car-in-curacao",
+      "hreflangGroup": "need-car",
       "path": "/guides/do-you-need-a-car-in-curacao/",
       "language": "en",
       "hreflang": "en",
@@ -107,6 +108,7 @@
     },
     {
       "route": "guides/heb-je-een-auto-nodig-op-curacao",
+      "hreflangGroup": "need-car",
       "path": "/guides/heb-je-een-auto-nodig-op-curacao/",
       "language": "nl",
       "hreflang": "nl",
@@ -198,6 +200,332 @@
         { "label": "Curaçao Tourist Board — Christoffel Park", "href": "https://www.curacao.com/nl/activity/christoffel-park" },
         { "label": "Curaçao Tourist Board — Shete Boka National Park", "href": "https://www.curacao.com/nl/activity/shete-boka-national-park" },
         { "label": "Curaçao International Airport — Autoverhuur", "href": "https://curacao-airport.com/explore/?tab=car-rentals" }
+      ]
+    },
+    {
+      "route": "guides/renting-a-car-at-curacao-airport",
+      "hreflangGroup": "airport-rental",
+      "path": "/guides/renting-a-car-at-curacao-airport/",
+      "language": "en",
+      "hreflang": "en",
+      "languageLabel": "English",
+      "cardLinkLabel": "Read the airport guide",
+      "eyebrow": "Airport car-rental guide · English",
+      "cardTitle": "Renting a Car at Curaçao Airport: A Complete Guide",
+      "cardDescription": "Plan airport pickup, compare local rental options, check documents and terms, and prepare for returning the car before departure.",
+      "seoTitle": "Renting a Car at Curaçao Airport: A Complete Guide | Drive Curaçao",
+      "description": "A practical guide to renting a car at Curaçao International Airport (CUR): pickup and shuttle arrangements, documents, insurance and deposits, island destinations, and car-return planning.",
+      "headline": "Renting a Car at Curaçao Airport: A Complete Guide",
+      "dek": "What to confirm about airport pickup, rental terms and returning the car before your flight.",
+      "intro": "Arriving at Curaçao International Airport (CUR) with a rental planned? Pickup arrangements and rental conditions can differ by company. Use this guide to confirm the details before you travel—without assuming a terminal counter, shuttle, insurance cover, deposit amount or vehicle availability.",
+      "sections": [
+        {
+          "heading": "Arriving at Curaçao International Airport (CUR)",
+          "paragraphs": [
+            "CUR is Curaçao International Airport, also known as Hato International Airport. Keep your rental confirmation and the provider’s contact details easy to reach. After your arrival procedures and baggage collection, follow the exact meeting instructions the company sent you; do not assume every rental is collected at an arrivals counter or curbside.",
+            "The Curaçao Tourist Board lists a hotel transfer (when the hotel offers one), taxis and the bus as ways to travel from the airport. Check a current plan for your lodging and luggage before leaving the airport. Its guidance notes that the bus may be inconvenient if you have several bags."
+          ]
+        },
+        {
+          "heading": "Airport pickup, shuttle pickup or an off-airport office?",
+          "paragraphs": [
+            "Curaçao International Airport’s Explore page separates its listings into “Car Rentals” and “Shuttle Car Rentals.” Treat that as a prompt to verify the actual handoff, not a guarantee about a particular company’s counter, curbside meeting point, shuttle or operating hours.",
+            "Before you confirm, ask the rental company where to meet, whether you need to walk to a designated area or travel to an off-airport office, how any transfer works, and what to do if your flight or baggage is delayed. Save the instructions and a working contact number offline."
+          ],
+          "bullets": [
+            "What is the exact pickup address or meeting point, and how will I recognize the representative?",
+            "If pickup is off-site, is a shuttle or transfer arranged, where does it leave, and is it included in my booking?",
+            "What should I do if my flight is delayed, I arrive outside the stated hours, or I cannot find the representative?"
+          ]
+        },
+        {
+          "heading": "Compare local rental companies on the full arrangement",
+          "paragraphs": [
+            "Compare the same travel dates, vehicle category and driver details. Look beyond a headline price: verify the pickup and return locations, what the quote includes, payment and cancellation terms, and whether any requested extras are confirmed. A category or marketplace listing is not a promise of a particular make, model or provider-specific condition; confirm those details directly with the rental company.",
+            "Drive Curaçao’s marketplace lets you review participating local rental options for your dates. For an airport-focused request, see the existing airport rental page as well; it explains the marketplace request flow, while this guide focuses on the travel logistics and questions to ask."
+          ],
+          "bullets": [
+            "Pickup and return location, opening hours, airport transfer and flight-delay procedure.",
+            "What is included in the quoted total, and what may be an additional charge?",
+            "Mileage, fuel, extra-driver and child-seat arrangements, plus cancellation and roadside-assistance terms.",
+            "Insurance cover, excess or deductible, exclusions, and any deposit or card authorization."
+          ]
+        },
+        {
+          "heading": "Documents, insurance and deposits: confirm before you travel",
+          "paragraphs": [
+            "The Curaçao Tourist Board says a valid driver’s licence is required to drive on the island. It also notes that many rental companies set their own minimum-age and/or driving-experience conditions. Check the rules with the company you intend to use before reserving; this guide does not assume one island-wide rental age or experience policy.",
+            "Ask which documents and payment method the provider will accept at pickup. Confirm whether it needs the original licence, a passport or other ID, a booking confirmation, an additional permit or translation, and a card in the main driver’s name. Requirements can depend on the provider and your licence, so get the answer in writing rather than relying on a generic checklist.",
+            "Insurance and deposit terms are also company-specific. Ask what cover is included, what excess or deductible could apply, which situations or vehicle parts are excluded, and how to report damage. If a deposit or card hold is required, confirm the amount, currency, accepted card type and expected release process directly with the provider. No standard price, coverage or deposit is assumed here."
+          ],
+          "bullets": [
+            "Valid driver’s licence; ask about any experience, age, original-document or translation requirements for your case.",
+            "The ID, reservation details and payment card or deposit method that the rental company specifically requests.",
+            "Written insurance details: included cover, excess/deductible, exclusions and the steps to follow after an incident.",
+            "Written deposit details, if applicable: amount, authorization method and how the hold or payment is released."
+          ]
+        },
+        {
+          "heading": "Plan drives from CUR around your destinations",
+          "paragraphs": [
+          "Choose a vehicle and rental period around your actual itinerary. From CUR, you might plan a city drive to Punda in Willemstad or a separate outing to Playa Kenepa, Cas Abao, Christoffel Park or Shete Boka National Park. The Curaçao Tourist Board has pages for these destinations; check a current route, parking and opening information before setting out. Traffic and conditions can change, so avoid planning around an unverified fixed drive time.",
+            "A hotel transfer or another transport option may suit a stay centred on one area; a car can be useful if you plan several beach or nature stops. The Tourist Board’s guidance discusses both the option of renting and alternatives from the airport. If you only need a car for part of your stay, compare that plan with renting for the whole trip."
+          ]
+        },
+        {
+          "heading": "Returning the rental car before departure",
+          "paragraphs": [
+            "The rental company sets the return procedure. Before travel, get the exact return address, opening hours and handoff instructions in writing. Ask whether the vehicle must be returned to the same location, whether a shuttle is involved, how fuel is handled, where to leave the keys, and how the company records the vehicle’s condition.",
+            "For departure day, allow time for the agreed handoff and any transfer back to the terminal. Confirm the procedure for an early flight, after-hours return or flight change; do not assume a key drop or terminal return is available. Keep the provider’s contact details handy, follow the rental agreement, and take clear photos of the car at handover for your own records."
+          ]
+        },
+        {
+          "heading": "Practical tips and frequently asked questions",
+        "paragraphs": [],
+          "bullets": [
+            "Can I assume the car will be waiting at the terminal? No. Confirm the exact pickup point and whether the company uses a counter, meeting point or shuttle.",
+            "Does every rental include a shuttle? Do not assume so. The airport lists car-rental and shuttle-rental options separately; confirm the arrangement for your provider and booking.",
+            "Do I need to rent a car for the whole visit? Not necessarily. Consider your accommodation, itinerary and other transport options; see our guide on whether a car suits your Curaçao trip.",
+            "Is insurance or a deposit standard across companies? This guide does not assume that. Ask the selected company for its written cover, excess and deposit terms.",
+            "Can I return a car at the airport? Confirm the exact return location and procedure with the rental company before booking and again before departure.",
+            "What if my arrival flight is delayed? Ask the provider how it handles delays and save its contact instructions before you fly."
+          ]
+        }
+      ],
+      "relatedTitle": "Compare options and plan your Curaçao trip",
+      "relatedLinks": [
+        {
+          "href": "/cars/",
+          "label": "Browse rental cars",
+          "description": "Review marketplace categories for your dates, then confirm a specific car and its terms with the provider."
+        },
+        {
+          "href": "/car-rental-curacao-airport/",
+          "label": "Request an airport rental car",
+          "description": "See the existing booking-focused page for the Drive Curaçao airport request flow."
+        },
+        {
+          "href": "/#rental-partners",
+          "label": "Explore local rental partners",
+          "description": "See partner options and follow their own booking and rental terms."
+        },
+        {
+          "href": "/guides/do-you-need-a-car-in-curacao/",
+          "label": "Do you need a car in Curaçao?",
+          "description": "Compare the practical pros and cons before deciding how long to rent."
+        }
+      ],
+      "alternateLabel": "Lees deze gids in het Nederlands",
+      "alternatePath": "/guides/auto-huren-op-curacao-airport/",
+      "sourcesIntro": "Official airport and Curaçao Tourist Board pages support the arrival, transport, licence and destination information above. Rental pickup, insurance, deposit and return terms are provider-specific; confirm them directly before booking.",
+      "sources": [
+        {
+          "label": "Curaçao International Airport — Car rentals and shuttle car rentals",
+          "href": "https://curacao-airport.com/explore/?tab=car-rentals"
+        },
+        {
+          "label": "Curaçao International Airport — Arriving passengers",
+          "href": "https://curacao-airport.com/prepare-your-trip/arriving-passengers/"
+        },
+        {
+          "label": "Curaçao International Airport — Departing passengers",
+          "href": "https://curacao-airport.com/prepare-your-trip/departing-passengers/"
+        },
+        {
+          "label": "Curaçao Tourist Board — Do I need a driver’s licence?",
+          "href": "https://www.curacao.com/en/questions/getting-around/do-i-need-a-drivers-license-to-drive-in-curacao"
+        },
+        {
+          "label": "Curaçao Tourist Board — Airport-to-hotel transport",
+          "href": "https://www.curacao.com/en/questions/getting-around/how-can-i-travel-from-the-airport-to-the-hotel"
+        },
+        {
+          "label": "Curaçao Tourist Board — Do I need to rent a car?",
+          "href": "https://www.curacao.com/en/questions/getting-around/do-i-need-to-rent-a-car-for-my-visit"
+        },
+        {
+          "label": "Curaçao Tourist Board — Punda, Willemstad",
+          "href": "https://www.curacao.com/en/activity/punda-willemstad"
+        },
+        {
+          "label": "Curaçao Tourist Board — Playa Kenepa (Playa Grandi)",
+          "href": "https://www.curacao.com/en/activity/playa-kenepa-playa-grandi"
+        },
+        {
+          "label": "Curaçao Tourist Board — Cas Abao Beach",
+          "href": "https://www.curacao.com/en/activity/cas-abao-beach"
+        },
+        {
+          "label": "Curaçao Tourist Board — Christoffel Park",
+          "href": "https://www.curacao.com/en/activity/christoffel-park"
+        },
+        {
+          "label": "Curaçao Tourist Board — Shete Boka National Park",
+          "href": "https://www.curacao.com/en/activity/shete-boka-national-park"
+        }
+      ]
+    },
+    {
+      "route": "guides/auto-huren-op-curacao-airport",
+      "hreflangGroup": "airport-rental",
+      "path": "/guides/auto-huren-op-curacao-airport/",
+      "language": "nl",
+      "hreflang": "nl",
+      "languageLabel": "Nederlands",
+      "cardLinkLabel": "Lees de airportgids",
+      "eyebrow": "Gids voor autohuur op de luchthaven · Nederlands",
+      "cardTitle": "Auto huren op Curaçao Airport: Alles wat je moet weten",
+      "cardDescription": "Plan je ophaalafspraak, vergelijk lokale verhuurders, controleer documenten en voorwaarden en bereid de inlevering voor.",
+      "seoTitle": "Auto huren op Curaçao Airport: Alles wat je moet weten | Drive Curaçao",
+      "description": "Praktische gids voor autohuur op Curaçao International Airport (CUR): ophalen bij de luchthaven of met een shuttle, rijbewijs, verzekering en borg, routes naar bestemmingen en inleveren vóór vertrek.",
+      "headline": "Auto huren op Curaçao Airport: Alles wat je moet weten",
+      "dek": "Controleer de ophaalafspraak, huurvoorwaarden en inlevering voordat je vlucht vertrekt.",
+      "intro": "Een huurauto gepland bij Curaçao International Airport (CUR)? De ophaalwijze en huurvoorwaarden verschillen per verhuurder. Gebruik deze gids om afspraken vooraf te controleren—zonder uit te gaan van een balie, shuttle, inbegrepen verzekering, vaste borg of beschikbare auto.",
+      "sections": [
+        {
+          "heading": "Aankomen op Curaçao International Airport (CUR)",
+          "paragraphs": [
+            "CUR is de IATA-code van Curaçao International Airport, ook bekend als Hato International Airport. Houd je reserveringsbevestiging en de contactgegevens van de verhuurder bij de hand. Volg na de aankomstformaliteiten en het ophalen van je bagage de precieze ontmoetingsinstructies van het bedrijf; ga er niet van uit dat iedere auto bij een balie in de aankomsthal of direct buiten de terminal wordt opgehaald.",
+            "De Curaçao Tourist Board noemt een hoteltransfer (als je hotel die aanbiedt), taxi’s en de bus als mogelijkheden om vanaf de luchthaven naar je hotel te reizen. Controleer vóór aankomst welke optie past bij je verblijf en bagage. De Tourist Board merkt op dat de bus onhandig kan zijn als je meerdere koffers bij je hebt."
+          ]
+        },
+        {
+          "heading": "Ophalen op de luchthaven, met een shuttle of bij een kantoor buiten de luchthaven?",
+          "paragraphs": [
+            "Op de Explore-pagina van Curaçao International Airport staan aparte onderdelen voor “Car Rentals” en “Shuttle Car Rentals”. Zie dat als reden om de overdracht goed te controleren, niet als garantie over een balie, ophaalplek, shuttle of openingstijden van een specifiek bedrijf.",
+            "Vraag vóór je bevestigt waar je de verhuurder ontmoet, of je naar een aangewezen plek of kantoor buiten de luchthaven moet, hoe een eventuele transfer werkt en wat er gebeurt bij vertraging van je vlucht of bagage. Bewaar de instructies en een bereikbaar telefoonnummer ook offline."
+          ],
+          "bullets": [
+            "Wat is het exacte adres of ontmoetingspunt, en hoe herken ik de medewerker?",
+            "Is er bij ophalen buiten de luchthaven een shuttle of transfer geregeld, waar vertrekt die en is deze inbegrepen?",
+            "Wat moet ik doen als mijn vlucht vertraagd is, ik buiten de aangegeven tijden aankom of de medewerker niet kan vinden?"
+          ]
+        },
+        {
+          "heading": "Vergelijk lokale verhuurders op de hele afspraak",
+          "paragraphs": [
+            "Vergelijk dezelfde reisdata, autoklasse en bestuurdersgegevens. Kijk verder dan een vanafprijs: controleer ophaal- en inleverlocatie, wat in de offerte zit, betaal- en annuleringsvoorwaarden en of eventuele extra’s bevestigd zijn. Een autoklasse of marketplace-vermelding garandeert geen specifiek merk, model of voorwaarde van de verhuurder; bevestig details rechtstreeks bij het bedrijf.",
+            "Op de Drive Curaçao-marketplace kun je deelnemende lokale autoverhuuropties voor je reisdata bekijken. Voor een aanvraag met airport pickup kun je ook de bestaande airportpagina bekijken. Die pagina gaat over de aanvraag via de marketplace; deze gids richt zich op reislogistiek en vragen die je aan de verhuurder kunt stellen."
+          ],
+          "bullets": [
+            "Ophaal- en inleverlocatie, openingstijden, transfer vanaf de luchthaven en procedure bij vluchtvertraging.",
+            "Wat zit in het totaalbedrag van de offerte en welke kosten kunnen er bijkomen?",
+            "Kilometrage, brandstof, extra bestuurder en kinderzitje, plus annulering en pechhulp.",
+            "Verzekering, eigen risico, uitsluitingen en eventuele borg of kaartreservering."
+          ]
+        },
+        {
+          "heading": "Documenten, verzekering en borg: controleer dit vóór vertrek",
+          "paragraphs": [
+            "Volgens de Curaçao Tourist Board heb je een geldig rijbewijs nodig om op het eiland te rijden. De Tourist Board vermeldt ook dat veel verhuurbedrijven eigen eisen stellen aan de minimumleeftijd en/of rijervaring. Controleer de voorwaarden bij het bedrijf dat je wilt kiezen; deze gids gaat niet uit van één minimumleeftijd of ervaringsregel voor alle verhuurders.",
+            "Vraag welke documenten en betaalmethode de verhuurder bij het ophalen accepteert. Controleer of het bedrijf het originele rijbewijs, een paspoort of ander identiteitsbewijs, reserveringsgegevens, een aanvullend rijbewijs of een vertaling en een kaart op naam van de hoofdbestuurder nodig heeft. De eisen kunnen afhangen van de aanbieder en je rijbewijs; vraag daarom vooraf om schriftelijke bevestiging.",
+            "Ook verzekering en borg zijn afhankelijk van de verhuurder. Vraag welke dekking is inbegrepen, welk eigen risico geldt, welke situaties of onderdelen zijn uitgesloten en hoe je schade meldt. Vraag bij een eventuele borg of kaartreservering naar het bedrag, de valuta, geaccepteerde kaart en de manier waarop of wanneer deze wordt vrijgegeven. Deze gids noemt geen vaste prijs, dekking of borg."
+          ],
+          "bullets": [
+            "Een geldig rijbewijs; vraag naar eventuele eisen voor leeftijd, rijervaring, het originele document of een vertaling.",
+            "De verhuurder specifiek gevraagde identiteits- en reserveringsgegevens en de geaccepteerde kaart of borgmethode.",
+            "Schriftelijke verzekeringsinformatie: dekking, eigen risico, uitsluitingen en stappen bij schade.",
+            "Schriftelijke borginformatie, indien van toepassing: bedrag, autorisatie en vrijgave van de reservering of betaling."
+          ]
+        },
+        {
+          "heading": "Plan ritten vanaf CUR op basis van je bestemming",
+          "paragraphs": [
+          "Kies de auto en huurperiode op basis van je eigen reisplan. Vanaf CUR kun je bijvoorbeeld een stadsrit naar Punda in Willemstad plannen of een aparte tocht naar Playa Kenepa, Cas Abao, Christoffel Park of Shete Boka National Park. De Curaçao Tourist Board heeft pagina’s over deze bestemmingen; controleer vlak voor vertrek een actuele route, parkeermogelijkheden en openinginformatie. Verkeer en omstandigheden kunnen veranderen, dus plan niet op basis van een onbevestigde vaste reistijd.",
+            "Een hoteltransfer of ander vervoer kan passen bij een verblijf in één gebied; een huurauto kan handig zijn als je meerdere stranden of natuurgebieden wilt bezoeken. De Tourist Board beschrijft zowel autohuur als alternatieven vanaf de luchthaven. Heb je maar op een deel van je reis een auto nodig, vergelijk dat plan dan met huur voor je hele verblijf."
+          ]
+        },
+        {
+          "heading": "De huurauto inleveren vóór je vertrek",
+          "paragraphs": [
+            "De verhuurder bepaalt hoe je de auto inlevert. Vraag vóór vertrek schriftelijk naar het exacte retouradres, de openingstijden en de overdracht. Controleer of de auto op dezelfde plek moet worden ingeleverd, of er een shuttle is, hoe brandstof wordt afgehandeld, waar de sleutel moet worden ingeleverd en hoe de staat van de auto wordt vastgelegd.",
+            "Houd op de vertrekdag tijd vrij voor de afgesproken overdracht en een eventuele transfer naar de terminal. Bevestig wat je moet doen bij een vroege vlucht, inlevering buiten openingstijden of een vluchtwijziging; ga niet uit van een sleutelkluis of inleverplek bij de terminal. Houd contactgegevens bij de hand, volg je huurcontract en maak voor je eigen administratie duidelijke foto’s van de auto bij overdracht."
+          ]
+        },
+        {
+          "heading": "Praktische tips en veelgestelde vragen",
+        "paragraphs": [],
+          "bullets": [
+            "Kan ik ervan uitgaan dat de auto klaarstaat bij de terminal? Nee. Controleer het exacte ontmoetingspunt en of je een balie, ontmoetingsplek of shuttle gebruikt.",
+            "Heeft iedere verhuurder een shuttle? Ga daar niet van uit. De luchthaven vermeldt autoverhuur en shuttle-autoverhuur apart; bevestig wat jouw aanbieder en reservering inhouden.",
+            "Moet ik voor mijn hele bezoek een auto huren? Niet per se. Houd rekening met je accommodatie, reisplan en andere vervoersmogelijkheden; lees ook onze gids over de vraag of je een auto nodig hebt op Curaçao.",
+            "Zijn verzekering en borg bij alle bedrijven hetzelfde? Deze gids gaat daar niet van uit. Vraag je verhuurder om de schriftelijke dekking, het eigen risico en de borgvoorwaarden.",
+            "Kan ik de auto bij de luchthaven inleveren? Bevestig vóór het boeken en opnieuw vóór vertrek de exacte locatie en procedure met het verhuurbedrijf.",
+            "Wat als mijn aankomstvlucht vertraging heeft? Vraag de verhuurder hoe vertraging wordt afgehandeld en bewaar de contactinstructies voordat je vliegt."
+          ]
+        }
+      ],
+      "relatedTitle": "Vergelijk opties en plan je reis op Curaçao",
+      "relatedLinks": [
+        {
+          "href": "/cars/",
+          "label": "Bekijk huurauto’s",
+          "description": "Bekijk marketplace-autoklassen voor je reisdata en bevestig auto en voorwaarden bij de aanbieder."
+        },
+        {
+          "href": "/auto-huren-curacao/",
+          "label": "Auto huren op Curaçao",
+          "description": "Bekijk de bestaande Nederlandstalige pagina over autohuur via de marketplace."
+        },
+        {
+          "href": "/#rental-partners",
+          "label": "Bekijk lokale verhuurpartners",
+          "description": "Ontdek partneropties en volg de eigen boekings- en huurvoorwaarden van de verhuurder."
+        },
+        {
+          "href": "/guides/heb-je-een-auto-nodig-op-curacao/",
+          "label": "Heb je een auto nodig op Curaçao?",
+          "description": "Vergelijk praktische voor- en nadelen voordat je bepaalt hoe lang je een auto huurt."
+        }
+      ],
+      "alternateLabel": "Read this guide in English",
+      "alternatePath": "/guides/renting-a-car-at-curacao-airport/",
+      "sourcesIntro": "De officiële luchthaven- en Curaçao Tourist Board-pagina’s onderbouwen de informatie over aankomst, vervoer, rijbewijs en bestemmingen. Ophaal-, verzekerings-, borg- en retourvoorwaarden zijn afhankelijk van de verhuurder; bevestig ze rechtstreeks vóór je boekt.",
+      "sources": [
+        {
+          "label": "Curaçao International Airport — Autoverhuur en shuttle-autoverhuur",
+          "href": "https://curacao-airport.com/explore/?tab=car-rentals"
+        },
+        {
+          "label": "Curaçao International Airport — Aankomende passagiers",
+          "href": "https://curacao-airport.com/prepare-your-trip/arriving-passengers/"
+        },
+        {
+          "label": "Curaçao International Airport — Vertrekkende passagiers",
+          "href": "https://curacao-airport.com/prepare-your-trip/departing-passengers/"
+        },
+        {
+          "label": "Curaçao Tourist Board — Heb ik een rijbewijs nodig?",
+          "href": "https://www.curacao.com/nl/questions/getting-around/do-i-need-a-drivers-license-to-drive-in-curacao"
+        },
+        {
+          "label": "Curaçao Tourist Board — Vervoer van de luchthaven naar het hotel",
+          "href": "https://www.curacao.com/nl/questions/getting-around/how-can-i-travel-from-the-airport-to-the-hotel"
+        },
+        {
+          "label": "Curaçao Tourist Board — Heb ik een auto nodig?",
+          "href": "https://www.curacao.com/nl/questions/getting-around/do-i-need-to-rent-a-car-for-my-visit"
+        },
+        {
+          "label": "Curaçao Tourist Board — Punda, Willemstad",
+          "href": "https://www.curacao.com/nl/activity/punda-willemstad"
+        },
+        {
+          "label": "Curaçao Tourist Board — Playa Kenepa",
+          "href": "https://www.curacao.com/nl/activity/playa-kenepa-playa-grandi"
+        },
+        {
+          "label": "Curaçao Tourist Board — Cas Abao Beach",
+          "href": "https://www.curacao.com/nl/activity/cas-abao-beach"
+        },
+        {
+          "label": "Curaçao Tourist Board — Christoffel Park",
+          "href": "https://www.curacao.com/nl/activity/christoffel-park"
+        },
+        {
+          "label": "Curaçao Tourist Board — Shete Boka National Park",
+          "href": "https://www.curacao.com/nl/activity/shete-boka-national-park"
+        }
       ]
     }
   ]

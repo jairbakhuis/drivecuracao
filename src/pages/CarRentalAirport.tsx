@@ -62,6 +62,10 @@ export default function CarRentalAirport() {
             <p>Search your dates and request a car category from a local Curaçao rental company.</p>
             <Link className="btn btn-teal" to="/cars">Search cars</Link>
           </div>
+          <p style={{ marginTop: 28 }}>
+            Need practical details about pickup locations, documents, insurance questions, or returning the car before a flight?{" "}
+            <Link to="/guides/renting-a-car-at-curacao-airport/">Read the complete Curaçao Airport car-rental guide.</Link>
+          </p>
         </div>
       </section>
     </Layout>
