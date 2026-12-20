@@ -606,14 +606,14 @@
         {
           "heading": "If you have an accident or breakdown",
           "paragraphs": [
-            "Put people’s safety first and do not step into moving traffic to inspect a vehicle. If someone is injured or there is immediate danger, call the relevant emergency service and follow the dispatcher’s instructions. Once safe, contact the rental company using the number in your rental documents; the company’s agreement governs its own reporting, towing and repair process.",
-            "The CTB’s emergency-services page currently lists Police & Fire: 911; police for non-emergency cases: 917; medical emergency: 910; ambulance: 912; and roadside assistance: 9247 or +5999 465-089. These numbers are attributed to the CTB’s published visitor page, not independently confirmed here with each service. Check the linked page before travel because contact information can change."
+            "Put people’s safety first and do not step into moving traffic to inspect a vehicle. If someone is injured or there is immediate danger, call the relevant emergency service and follow the dispatcher’s instructions. Once safe, contact the rental company and insurer using the details in your own documents. Do not assume roadside assistance, accident reporting, towing, repairs or any other service is included in a rental agreement; confirm coverage and reporting instructions directly.",
+            "Keep the contacts separate: the CTB lists Police & Fire: 911; police for non-emergency cases: 917; medical emergency: 910; and ambulance: 912. For roadside assistance, 24-7 Wegenwacht Curaçao lists alarm number 9247 and telephone +5999 465 0896. For accident and insurance-incident reporting, ForenSys describes a 24/7 incident-documentation service and lists Emergency # 9233, toll-free 0800-1199, telephone +5999 461 3282, and info@forensys.com. ForenSys handles incident documentation, not medical response or roadside vehicle assistance. Check the linked primary pages for current details."
           ],
           "steps": [
             "If you can do so safely, get yourself and passengers away from traffic; do not risk taking photos in a dangerous spot.",
-            "For injury or immediate danger, use the CTB-listed emergency contact that matches the situation and give the dispatcher your location.",
-            "For a breakdown, contact the rental company and check the CTB-listed roadside-assistance number; do not assume a particular tow or repair is included.",
-            "Follow police, emergency-service and rental-company instructions. Record useful details only when it is safe to do so."
+            "For injury or immediate danger, call the relevant CTB-listed emergency service and give the dispatcher your location.",
+            "For a vehicle breakdown, contact 24-7 Wegenwacht at alarm number 9247 or +5999 465 0896. Confirm with your rental company or insurer whether a call-out is covered; do not assume it is.",
+            "For accident or insurance-incident reporting, ForenSys lists Emergency # 9233. Confirm with your insurer or rental company that ForenSys is the applicable reporting contact and follow their instructions."
           ]
         },
         {
@@ -626,7 +626,7 @@
             "Who has priority at a Curaçao roundabout? The CTB says traffic coming from the right has priority at crossings and roundabouts unless signs state otherwise. Follow the signs at the actual junction.",
             "Can I pay at a Willemstad parking meter with a bank card? CTB’s FAQ says meters accept coins or prepaid parking cards, not debit or credit cards; it describes credit-card payment through the Flowbird app. Check the current meter instructions.",
             "Should I refuel before driving west? CTB says stations are less common farther from Willemstad. Check Curoil’s current locator and plan a fuel stop before a longer drive.",
-          "What number should I use in an emergency? The CTB visitor page lists the contacts above. Check that page for current details before your trip."
+          "Which contact should I use after a crash or breakdown? CTB lists Police & Fire 911, police non-emergency 917, medical emergency 910 and ambulance 912. Wegenwacht lists 9247 and +5999 465 0896 for roadside assistance; ForenSys lists 9233 for its accident/insurance incident-registration service. These are separate services—check the linked pages and your own policy or rental documents."
           ]
         }
       ],
@@ -689,6 +689,14 @@
         {
           "label": "Curoil — Gas-station locator",
           "href": "https://curoil.com/gas-stations-store-locator/"
+        },
+        {
+          "label": "24-7 Wegenwacht Curaçao — Contact",
+          "href": "https://www.wegenwacht.cw/contact/"
+        },
+        {
+          "label": "ForenSys Curaçao — Accident and incident reporting",
+          "href": "https://forensyscuracao.com/"
         }
       ]
     },
@@ -766,14 +774,14 @@
         {
           "heading": "Bij een ongeval of pech",
           "paragraphs": [
-            "Stel de veiligheid van mensen voorop en loop niet het verkeer in om een voertuig te bekijken. Is iemand gewond of is er direct gevaar, bel dan de passende hulpdienst en volg de aanwijzingen van de centralist. Zodra dat veilig kan, neem contact op met de verhuurder via het nummer in je huurdocumenten; de overeenkomst met die aanbieder bepaalt de eigen procedure voor melding, slepen en reparatie.",
-            "Op de noodhulp-pagina van het CTB staan momenteel: politie en brandweer 911; politie voor niet-spoedeisende zaken 917; medische noodsituatie 910; ambulance 912; pechhulp 9247 of +5999 465-089. Deze nummers zijn overgenomen uit de gepubliceerde bezoekersinformatie van het CTB en zijn hier niet afzonderlijk bij elke dienst bevestigd. Controleer de gelinkte pagina vóór vertrek, want contactgegevens kunnen veranderen."
+            "Stel de veiligheid van mensen voorop en loop niet het verkeer in om een voertuig te bekijken. Is iemand gewond of is er direct gevaar, bel dan de passende hulpdienst en volg de aanwijzingen van de centralist. Neem zodra dat veilig kan contact op met de verhuurder en verzekeraar via de gegevens in je eigen documenten. Ga er niet van uit dat pechhulp, ongevalsregistratie, slepen, reparaties of een andere dienst automatisch bij een huurcontract zijn inbegrepen; controleer dekking en meldingsinstructies rechtstreeks.",
+            "Houd de contactpunten uit elkaar: het CTB vermeldt politie en brandweer 911; politie voor niet-spoedeisende zaken 917; medische noodsituatie 910; en ambulance 912. Voor pechhulp vermeldt 24-7 Wegenwacht Curaçao alarmnummer 9247 en telefoon +5999 465 0896. Voor ongevals- en verzekeringsincidentregistratie beschrijft ForenSys een 24/7 documentatiedienst en vermeldt het Emergency # 9233, gratis nummer 0800-1199, telefoon +5999 461 3282 en info@forensys.com. ForenSys registreert incidenten; het is geen ambulance- of pechhulpdienst. Controleer de gelinkte primaire pagina’s op actuele gegevens."
           ],
           "steps": [
             "Breng jezelf en passagiers alleen als dat veilig kan uit de buurt van het verkeer; neem geen risico om foto’s te maken.",
-            "Bel bij letsel of direct gevaar het CTB-contact dat bij de situatie past en geef de centralist je locatie.",
-            "Neem bij pech contact op met de verhuurder en controleer het door het CTB vermelde pechhulpnummer; ga niet uit van inbegrepen sleep- of reparatiediensten.",
-            "Volg de aanwijzingen van politie, hulpdiensten en verhuurder. Noteer nuttige gegevens alleen wanneer dat veilig is."
+            "Bel bij letsel of direct gevaar de passende hulpdienst die het CTB vermeldt en geef de centralist je locatie.",
+            "Neem bij pech contact op met 24-7 Wegenwacht via alarmnummer 9247 of +5999 465 0896. Controleer bij je verhuurder of verzekeraar of een oproep wordt vergoed; ga daar niet automatisch van uit.",
+            "Voor ongevals- of verzekeringsincidentregistratie vermeldt ForenSys Emergency # 9233. Controleer bij je verzekeraar of verhuurder of ForenSys het juiste meldpunt is en volg hun instructies."
           ]
         },
         {
@@ -786,7 +794,7 @@
             "Wie heeft voorrang op een Curaçaose rotonde? Het CTB zegt dat verkeer van rechts voorrang heeft op kruisingen en rotondes, tenzij borden anders aangeven. Volg de borden bij de rotonde zelf.",
             "Kan ik met een bankpas betalen bij een parkeermeter in Willemstad? Volgens de CTB-FAQ accepteren meters munten of een prepaid parkeerkaart, geen pin- of creditcard; de Flowbird-app wordt als optie voor creditcardbetaling genoemd. Controleer de actuele meterinstructies.",
             "Moet ik tanken voordat ik naar het westen rijd? Het CTB zegt dat tankstations verder van Willemstad minder vaak voorkomen. Controleer de actuele Curoil-locator en plan een tankstop vóór een langere rit.",
-          "Welk nummer bel ik bij nood? De bezoekerspagina van het CTB vermeldt de bovenstaande contactnummers. Controleer die pagina vóór je reis op eventuele wijzigingen."
+          "Welk contactpunt gebruik ik na een ongeval of bij pech? Het CTB vermeldt politie/brandweer 911, politie zonder spoed 917, medische noodsituaties 910 en ambulance 912. Wegenwacht vermeldt 9247 en +5999 465 0896 voor pechhulp; ForenSys vermeldt 9233 voor zijn registratie van ongevals- en verzekeringsincidenten. Dit zijn verschillende diensten: controleer de gekoppelde pagina’s en je eigen polis of huurdocumenten."
           ]
         }
       ],
@@ -849,6 +857,14 @@
         {
           "label": "Curoil — Tankstationzoeker",
           "href": "https://curoil.com/gas-stations-store-locator/"
+        },
+        {
+          "label": "24-7 Wegenwacht Curaçao — Contact",
+          "href": "https://www.wegenwacht.cw/contact/"
+        },
+        {
+          "label": "ForenSys Curaçao — Ongevals- en incidentregistratie",
+          "href": "https://forensyscuracao.com/"
         }
       ]
     }
