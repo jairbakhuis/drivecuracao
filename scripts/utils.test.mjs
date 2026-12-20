@@ -236,6 +236,14 @@ test("GA4 page locations retain only known routes and approved UTM parameters", 
   assert.equal(buildSafePageLocation("/", "?utm_term=roel%40example.com", "https://drivecuracao.com"), "https://drivecuracao.com/");
   assert.equal(buildSafePageLocation("/", "?utm_campaign=5999-555-1234", "https://drivecuracao.com"), "https://drivecuracao.com/");
   assert.equal(buildSafePageLocation("/", "?utm_source=email&utm_medium=paid_social", "https://drivecuracao.com"), "https://drivecuracao.com/?utm_source=email&utm_medium=paid_social");
+  assert.equal(
+    buildSafePageLocation("/guides/do-you-need-a-car-in-curacao/", "?pickup=2030-01-02&email=visitor%40example.com&utm_campaign=travel-guide", "https://drivecuracao.com"),
+    "https://drivecuracao.com/guides/do-you-need-a-car-in-curacao?utm_campaign=travel-guide",
+  );
+  assert.equal(
+    buildSafePageLocation("/guides/heb-je-een-auto-nodig-op-curacao/", "?bookingId=private&utm_source=guide", "https://drivecuracao.com"),
+    "https://drivecuracao.com/guides/heb-je-een-auto-nodig-op-curacao?utm_source=guide",
+  );
   assert.equal(buildSafePageLocation("/", "?utm_source=campaign-roel%40example.com&utm_medium=flight-5999-555-1234&utm_campaign=booking-ABC123&gclid=synthetic123456", "https://drivecuracao.com"), "https://drivecuracao.com/");
   assert.deepEqual(sanitizePageViewParameters({
     page_location: "https://drivecuracao.com/cars?pickup=2030-01-02&email=roel%40example.com&utm_source=synthetic",
@@ -264,6 +272,8 @@ test("GA4 referrers expose only the previous safe page or an external origin", (
   assert.equal(sanitizePageTitle("roel@example.com"), "Drive Curaçao");
   assert.equal(getSafePageTitle("/faq", "Home page title"), "Curaçao Car Rental FAQ | Drive Curaçao");
   assert.equal(getSafePageTitle("/privacy", "Home page title"), "Privacy Policy | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/do-you-need-a-car-in-curacao/", "Personal title"), "Do You Need a Car in Curaçao? A Practical Guide | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/heb-je-een-auto-nodig-op-curacao", "Personal title"), "Heb je een auto nodig op Curaçao? Praktische gids | Drive Curaçao");
   assert.equal(getSafePageTitle("/customer/roel@example.com", "Personal content"), "Drive Curaçao");
 });
 

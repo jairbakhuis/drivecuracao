@@ -11,6 +11,8 @@ import CarRentalAirport from "./pages/CarRentalAirport";
 import CheapCarRentalCuracao from "./pages/CheapCarRentalCuracao";
 import RentCarWillemstad from "./pages/RentCarWillemstad";
 import Privacy from "./pages/Privacy";
+import Guides from "./pages/Guides";
+import TravelGuideArticle from "./pages/TravelGuideArticle";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
@@ -28,6 +30,9 @@ export default function App() {
       <Route path="/cheap-car-rental-curacao" element={<CheapCarRentalCuracao />} />
       <Route path="/rent-a-car-willemstad" element={<RentCarWillemstad />} />
       <Route path="/privacy" element={<Privacy />} />
+      <Route path="/guides" element={<Guides />} />
+      <Route path="/guides/do-you-need-a-car-in-curacao" element={<TravelGuideArticle />} />
+      <Route path="/guides/heb-je-een-auto-nodig-op-curacao" element={<TravelGuideArticle />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

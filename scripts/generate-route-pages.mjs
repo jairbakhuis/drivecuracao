@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const template = await readFile(path.join(dist, "index.html"), "utf8");
+const guideContent = JSON.parse(await readFile(path.join(root, "src/data/travelGuides.json"), "utf8"));
 
 const pages = [
   {
@@ -76,8 +77,114 @@ const pages = [
   },
 ];
 
+function renderGuideSections(article) {
+  return article.sections.map((section) => `
+    <section class="guide-copy-section">
+      <h2>${escapeHtml(section.heading)}</h2>
+      ${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n      ")}
+      ${section.bullets ? `<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+      ${section.steps ? `<ol>${section.steps.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol>` : ""}
+    </section>`).join("\n");
+}
+
+function renderGuideRelated(article) {
+  return `
+    <nav class="guide-related" aria-label="${escapeHtml(article.relatedTitle)}">
+      <h2>${escapeHtml(article.relatedTitle)}</h2>
+      <ul class="guide-link-list">
+        ${article.relatedLinks.map((item) => `<li><a href="${escapeHtml(item.href)}"><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.description)}</span></a></li>`).join("\n        ")}
+      </ul>
+    </nav>
+    <p class="guide-language-switch"><a href="${escapeHtml(article.alternatePath)}">${escapeHtml(article.alternateLabel)}</a></p>
+    <section class="guide-sources" aria-labelledby="guide-sources-title">
+      <h2 id="guide-sources-title">${article.language === "nl" ? "Bronnen en verder plannen" : "Sources and further planning"}</h2>
+      <p>${escapeHtml(article.sourcesIntro)}</p>
+      <ul>${article.sources.map((source) => `<li><a href="${escapeHtml(source.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)}</a></li>`).join("")}</ul>
+    </section>`;
+}
+
+function renderGuideArticle(article) {
+  return `<main class="guide-static">
+    <header class="page-hero" style="--hero-img:url(/images/hero-how.jpg)">
+      <div class="container">
+        <a class="guide-breadcrumb" href="/guides/">${article.language === "nl" ? "Reis- en autogidsen" : "Travel &amp; driving guides"}</a>
+        <span class="eyebrow on-dark">${escapeHtml(article.eyebrow)}</span>
+        <h1>${escapeHtml(article.headline)}</h1>
+        <p>${escapeHtml(article.dek)}</p>
+      </div>
+    </header>
+    <section class="section">
+      <article class="container prose guide-prose">
+        <p class="big">${escapeHtml(article.intro)}</p>
+        ${renderGuideSections(article)}
+        ${renderGuideRelated(article)}
+      </article>
+    </section>
+  </main>`;
+}
+
+function renderGuideLanding() {
+  const landing = guideContent.landing;
+  return `<main class="guide-static">
+    <header class="page-hero" style="--hero-img:url(/images/hero-how.jpg)">
+      <div class="container">
+        <span class="eyebrow on-dark">Travel &amp; driving guides</span>
+        <h1>${escapeHtml(landing.headline)}</h1>
+        <p>${escapeHtml(landing.dek)}</p>
+      </div>
+    </header>
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>${escapeHtml(landing.sectionTitle)}</h2>
+          <p>${escapeHtml(landing.intro)}</p>
+          <p>${escapeHtml(landing.sectionIntro)}</p>
+        </div>
+        <div class="guide-grid">
+          ${guideContent.articles.map((article) => `<article class="guide-card">
+            <span class="guide-language">${escapeHtml(article.languageLabel)}</span>
+            <h3><a href="${escapeHtml(article.path)}">${escapeHtml(article.cardTitle)}</a></h3>
+            <p>${escapeHtml(article.cardDescription)}</p>
+            <a class="guide-card-link" href="${escapeHtml(article.path)}">${escapeHtml(article.cardLinkLabel)} <span aria-hidden="true">→</span></a>
+          </article>`).join("\n          ")}
+        </div>
+        <p class="guide-index-note">Looking for rental information in Dutch? Visit our <a href="/auto-huren-curacao/">Auto huren op Curaçao guide</a>.</p>
+      </div>
+    </section>
+  </main>`;
+}
+
+pages.push({
+  route: "guides",
+  title: guideContent.landing.seoTitle,
+  description: guideContent.landing.description,
+  image: "/images/hero-how.jpg",
+  language: "en",
+  staticContent: renderGuideLanding(),
+});
+
+const guideAlternates = [
+  ...guideContent.articles.map((article) => ({
+    language: article.hreflang,
+    url: `https://drivecuracao.com/${article.route}/`,
+  })),
+  { language: "x-default", url: "https://drivecuracao.com/guides/do-you-need-a-car-in-curacao/" },
+];
+
+for (const article of guideContent.articles) {
+  pages.push({
+    route: article.route,
+    title: article.seoTitle,
+    description: article.description,
+    image: "/images/hero-how.jpg",
+    language: article.language,
+    alternates: guideAlternates,
+    staticContent: renderGuideArticle(article),
+  });
+}
+
 function escapeHtml(value) {
-  return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  return String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("'", "&#39;");
 }
 
 function escapeRegExp(value) {
@@ -107,11 +214,26 @@ for (const page of pages) {
     /<link\s+rel=["']canonical["'][^>]*>/i,
     `<link rel="canonical" href="${url}" />`
   );
+  if (page.language) {
+    html = html.replace(/<html\b([^>]*)>/i, (_match, attributes) => {
+      const withoutLanguage = attributes.replace(/\s+lang=["'][^"']*["']/i, "");
+      return `<html${withoutLanguage} lang="${escapeHtml(page.language)}">`;
+    });
+  }
+  if (page.alternates) {
+    const links = page.alternates.map((alternate) =>
+      `  <link rel="alternate" hreflang="${escapeHtml(alternate.language)}" href="${escapeHtml(alternate.url)}" />`
+    ).join("\n");
+    html = html.replace("</head>", `${links}\n</head>`);
+  }
   html = html.replace(/(src|href)="\.\/assets\//g, '$1="/assets/');
   // Vite emits relative public asset URLs; nested shells need the root favicon.
   html = html.replace(/href="\.\/(favicon(?:-96|-192)?\.(?:png|ico))"/g, 'href="/$1"');
-  const staticFallback = `<noscript><main><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p><p><a href="/cars/">Browse Curaçao rental cars</a></p></main></noscript>`;
-  html = html.replace('<div id="root"></div>', `<div id="root"></div>\n    ${staticFallback}`);
+  const staticFallback = page.staticContent
+    ? ""
+    : `<noscript><main><h1>${escapeHtml(page.title)}</h1><p>${escapeHtml(page.description)}</p><p><a href="/cars/">Browse Curaçao rental cars</a></p></main></noscript>`;
+  const rootMarkup = `<div id="root">${page.staticContent ?? ""}</div>`;
+  html = html.replace('<div id="root"></div>', `${rootMarkup}\n    ${staticFallback}`);
 
   // GitHub Pages serves these as real static files (HTTP 200) while React
   // still renders the requested route in the browser. The root asset base
