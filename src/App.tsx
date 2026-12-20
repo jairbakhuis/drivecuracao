@@ -38,6 +38,8 @@ export default function App() {
         <Route path="/guides/heb-je-een-auto-nodig-op-curacao" element={<TravelGuideArticle />} />
         <Route path="/guides/renting-a-car-at-curacao-airport" element={<TravelGuideArticle />} />
         <Route path="/guides/auto-huren-op-curacao-airport" element={<TravelGuideArticle />} />
+        <Route path="/guides/driving-in-curacao" element={<TravelGuideArticle />} />
+        <Route path="/guides/autorijden-op-curacao" element={<TravelGuideArticle />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

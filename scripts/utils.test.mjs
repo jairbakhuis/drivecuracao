@@ -284,6 +284,8 @@ test("GA4 referrers expose only the previous safe page or an external origin", (
   assert.equal(getSafePageTitle("/guides/heb-je-een-auto-nodig-op-curacao", "Personal title"), "Heb je een auto nodig op Curaçao? Praktische gids | Drive Curaçao");
   assert.equal(getSafePageTitle("/guides/renting-a-car-at-curacao-airport/", "Personal title"), "Renting a Car at Curaçao Airport: A Complete Guide | Drive Curaçao");
   assert.equal(getSafePageTitle("/guides/auto-huren-op-curacao-airport", "Personal title"), "Auto huren op Curaçao Airport: Alles wat je moet weten | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/driving-in-curacao/", "Personal title"), "Driving in Curaçao: What Tourists Need to Know | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/autorijden-op-curacao", "Personal title"), "Autorijden op Curaçao: Alles wat toeristen moeten weten | Drive Curaçao");
   assert.equal(getSafePageTitle("/customer/roel@example.com", "Personal content"), "Drive Curaçao");
 });
 
