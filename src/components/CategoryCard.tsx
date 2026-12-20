@@ -40,11 +40,11 @@ export function SpecsRow({ specs }: { specs?: Specs }) {
 /**
  * Verified rating — the trust substitute that makes booking an unbranded local
  * partner feel safe (MARKETPLACE_PLAN §3b). Shows the score + review count, or a
- * neutral "New" pill when the partner has no published reviews yet (never a fake
+ * neutral "Not yet rated" pill when the partner has no published reviews yet (never a fake
  * or empty score).
  */
 export function RatingBadge({ rating }: { rating?: CardRating | null }) {
-  if (!rating) return <span className="cat-rating cat-rating--new">New</span>;
+  if (!rating) return <span className="cat-rating cat-rating--new">Not yet rated</span>;
   return (
     <span className="cat-rating" title={`${rating.avg.toFixed(1)} from ${rating.count} verified ${rating.count === 1 ? "review" : "reviews"}`}>
       <IconStar />
@@ -105,8 +105,11 @@ export default function CategoryCard({
           <div className="cat-price">
             {hasPrice ? (
               <>
-                <b>{displayPrice(offer.from_price!, offer.currency, displayCurrency)}<span className="cat-per">/day</span></b>
-                <span>from · no payment today</span>
+                <div className="cat-price-main">
+                  <span className="cat-price-from">From</span>
+                  <b>{displayPrice(offer.from_price!, offer.currency, displayCurrency)}<span className="cat-per">/day</span></b>
+                </div>
+                <span className="cat-price-note">No payment today</span>
               </>
             ) : (
               <b style={{ fontSize: 16 }}>On request</b>
