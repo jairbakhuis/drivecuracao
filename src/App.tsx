@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import RouteMetadata from "./components/RouteMetadata";
 import Home from "./pages/Home";
 import Cars from "./pages/Cars";
 import HowItWorks from "./pages/HowItWorks";
@@ -17,25 +18,28 @@ import NotFound from "./pages/NotFound";
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/cars" element={<Cars />} />
-      <Route path="/how-it-works" element={<HowItWorks />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/faq" element={<Faq />} />
-      <Route path="/review" element={<Review />} />
-      <Route path="/for-rental-companies" element={<ForRentalCompanies />} />
-      <Route path="/auto-huren-curacao" element={<AutoHurenCuracao />} />
-      <Route path="/car-rental-curacao-airport" element={<CarRentalAirport />} />
-      <Route path="/cheap-car-rental-curacao" element={<CheapCarRentalCuracao />} />
-      <Route path="/rent-a-car-willemstad" element={<RentCarWillemstad />} />
-      <Route path="/privacy" element={<Privacy />} />
-      <Route path="/guides" element={<Guides />} />
-      <Route path="/guides/do-you-need-a-car-in-curacao" element={<TravelGuideArticle />} />
-      <Route path="/guides/heb-je-een-auto-nodig-op-curacao" element={<TravelGuideArticle />} />
-      <Route path="/guides/renting-a-car-at-curacao-airport" element={<TravelGuideArticle />} />
-      <Route path="/guides/auto-huren-op-curacao-airport" element={<TravelGuideArticle />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      <RouteMetadata />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/cars" element={<Cars />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/faq" element={<Faq />} />
+        <Route path="/review" element={<Review />} />
+        <Route path="/for-rental-companies" element={<ForRentalCompanies />} />
+        <Route path="/auto-huren-curacao" element={<AutoHurenCuracao />} />
+        <Route path="/car-rental-curacao-airport" element={<CarRentalAirport />} />
+        <Route path="/cheap-car-rental-curacao" element={<CheapCarRentalCuracao />} />
+        <Route path="/rent-a-car-willemstad" element={<RentCarWillemstad />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/guides" element={<Guides />} />
+        <Route path="/guides/do-you-need-a-car-in-curacao" element={<TravelGuideArticle />} />
+        <Route path="/guides/heb-je-een-auto-nodig-op-curacao" element={<TravelGuideArticle />} />
+        <Route path="/guides/renting-a-car-at-curacao-airport" element={<TravelGuideArticle />} />
+        <Route path="/guides/auto-huren-op-curacao-airport" element={<TravelGuideArticle />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }

@@ -43,6 +43,7 @@ const pages = [
     title: "Auto Huren op Curaçao | Drive Curaçao",
     description: "Vergelijk autoklassen op Curaçao, vraag een huurauto aan en betaal de lokale verhuurder bij het ophalen.",
     image: "/images/hero-cars.jpg",
+    language: "nl",
   },
   {
     route: "car-rental-curacao-airport",
