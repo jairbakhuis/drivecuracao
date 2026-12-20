@@ -4,7 +4,7 @@ import { Wordmark } from "./Brand";
 import { useOpenAnalyticsSettings } from "./AnalyticsConsent";
 import { handleRepeatedRentalPartnersClick, RENTAL_PARTNERS_PATH, scrollToRentalPartners } from "../partnerNavigation";
 
-const WHATSAPP = "https://wa.me/59995262538?text=Hi%2C%20I%27m%20interested%20in%20renting%20a%20car%20in%20Cura%C3%A7ao";
+const WHATSAPP = "https://wa.me/59995233560?text=Hi%2C%20I%27m%20interested%20in%20renting%20a%20car%20in%20Cura%C3%A7ao";
 
 function useScrolled() {
   const [scrolled, setScrolled] = useState(false);
