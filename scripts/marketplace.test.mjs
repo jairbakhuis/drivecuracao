@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  bookingEstimate,
   createBooking,
   displayPrice,
   groupOffers,
+  insuranceExtraPrice,
   insuranceExtrasForOffer,
   luggageLabel,
   offerTier,
@@ -57,6 +59,15 @@ test("multiple partner offers across tiers stay in one category card", () => {
   assert.deepEqual(groups[0].alternatives.map((item) => item.tenant_id), ["tenant-lower", "tenant-higher"]);
   assert.deepEqual(groups[0].alternatives.map((item) => item.tier), ["value", "newer"]);
   assert.equal(offerTier(higher).key, "newer"); // explicit tier wins over its 2016 model year
+});
+
+test("selected offer authoritative tier takes precedence over model-year inference", () => {
+  const selected = offer("selected-tier", 42, {
+    tier: "newer",
+    specs: { seats: 4, luggage: null, transmission: "Automatic", fuel: null, aircon: true, year: 2016 },
+  });
+  assert.equal(offerTier(selected).key, "newer");
+  assert.equal(offerTier(selected).label, "Newer");
 });
 
 test("different vehicle categories remain separate cards", () => {
@@ -114,24 +125,42 @@ test("category minimum converts mixed currencies independently of rating ranking
   assert.equal(ratingFor(lowXcg, partners), null);
 });
 
-test("insurance extras are category-applicable, priced in partner currency, and exclude other vehicle classes", () => {
+test("insurance applicability does not depend on available categories and omits uncertain class-specific extras", () => {
   const compact = offer("partner", 50);
-  const suv = offer("other-partner", 80, { category_name: "SUV", name: "SUV" });
   const partners = {
     partner: {
       currency: "XCG",
       notable_extras: [
-        { id: "suv-only", name: "All Risk Insurance SUV", daily_rate: 50, flat_fee: null },
-        { id: "compact-only", name: "All Risk Insurance Compact Car", daily_rate: 35, flat_fee: null },
-        { id: "generic", name: "Reduced Deductible Insurance", daily_rate: 10, flat_fee: null },
-        { id: "not-insurance", name: "Child seat", daily_rate: 5, flat_fee: null },
+        { id: "suv-only", name: "All Risk Insurance SUV", daily_rate: 50, flat_fee: 0 },
+        { id: "name-only-compact", name: "All Risk Insurance Compact Car", daily_rate: 35, flat_fee: 0 },
+        { id: "generic", name: "Reduced Deductible Insurance", daily_rate: 10, flat_fee: 0 },
+        { id: "authoritative-compact", name: "All Risk Insurance", applicable_categories: ["Compact"], daily_rate: 20, flat_fee: 0 },
+        { id: "authoritative-suv", name: "All Risk Insurance", category_name: "SUV", daily_rate: 30, flat_fee: 0 },
+        { id: "not-insurance", name: "Child seat", daily_rate: 5, flat_fee: 0 },
       ],
     },
   };
 
-  const options = insuranceExtrasForOffer(compact, partners, [compact, suv]);
-  assert.deepEqual(options.map(({ extra }) => extra.id), ["compact-only", "generic"]);
+  // No SUV offer is provided here. The chooser and modal call this same helper,
+  // so an SUV-named add-on cannot become generic merely because SUVs are absent.
+  const options = insuranceExtrasForOffer(compact, partners);
+  assert.deepEqual(options.map(({ extra }) => extra.id), ["generic", "authoritative-compact"]);
   assert.ok(options.every((option) => option.currency === "XCG"));
+});
+
+test("insurance amounts and booking estimates convert each source currency before summing", () => {
+  const selectedOffer = offer("tenant", 25, { currency: "USD", tier: "standard" });
+  const insurance = {
+    extra: { id: "insurance-xcg", name: "Daily cover", daily_rate: 10, flat_fee: 0 },
+    currency: "XCG",
+  };
+
+  assert.equal(insuranceExtraPrice(insurance.extra, 5), 50);
+  assert.equal(displayPrice(insurance.extra.daily_rate, insurance.currency, "USD"), "$5.59");
+  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "USD").toFixed(2), "152.93");
+  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "XCG").toFixed(2), "273.75");
+  assert.equal(bookingEstimate(selectedOffer, [insurance], [], 5, "USD").toFixed(2), "125.00");
+  assert.equal(insuranceExtraPrice({ ...insurance.extra, flat_fee: 14 }, 5), 14);
 });
 
 test("createBooking forwards the exact selected partner and tier through a local fetch stub", async () => {

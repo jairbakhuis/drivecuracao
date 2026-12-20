@@ -201,7 +201,7 @@ export default function Cars() {
                       displayCurrency={displayCurrency}
                       rating={ratingFor(g.best, partners)}
                       ratingForOffer={(o) => ratingFor(o, partners)}
-                      insuranceForOffer={(o) => insuranceExtrasForOffer(o, partners, offers ?? [])}
+                      insuranceForOffer={(o) => insuranceExtrasForOffer(o, partners)}
                       tier={offerTier(g.best)}
                       onBook={(o, preselectExtraId) => setSelected({
                         offer: o,

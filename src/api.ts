@@ -2,7 +2,7 @@
 // The storefront is white-label: tenant_id is an opaque routing key and is
 // never shown to the customer.
 
-import { categoryBucketExact, bucketLabel } from "./categoryImage.ts";
+import { categoryBucketExact, bucketLabel, type CategoryBucket } from "./categoryImage.ts";
 
 const API_URL =
   "https://lppyxeoskelndowurxay.supabase.co/functions/v1/marketplace-api";
@@ -107,47 +107,82 @@ export interface OfferInsuranceOption {
   currency: string;
 }
 
-const INSURANCE_CATEGORY_ALIASES: Record<string, string[]> = {
-  compact: ["compact", "small car"],
-  suv: ["suv"],
-  sedan: ["sedan", "large car"],
-  van: ["van", "minivan"],
-  pickup: ["pickup", "truck"],
-};
+const CATEGORY_BUCKETS: CategoryBucket[] = [
+  "economy", "compact", "hatchback", "sedan", "suv", "pickup", "van", "luxury", "convertible",
+];
 
 function normalizeWords(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-/** Return only insurance/protection extras that apply to this offer's category. */
+const CATEGORY_NAME_HINTS = [
+  ...CATEGORY_BUCKETS.map((bucket) => bucketLabel(bucket)),
+  "small car", "large car", "minivan", "truck", "mid size", "midsize",
+].map(normalizeWords);
+
+/** Read-only applicability metadata, when the existing marketplace response includes it. */
+type InsuranceApplicabilityMetadata = NotableExtra & {
+  applicable_categories?: string[] | null;
+  category_name?: string | null;
+};
+
+function hasVehicleCategoryInName(name: string): boolean {
+  const words = ` ${normalizeWords(name)} `;
+  return CATEGORY_NAME_HINTS.some((hint) => hint && words.includes(` ${hint} `));
+}
+
+function sameVehicleCategory(left: string, right: string): boolean {
+  const leftBucket = categoryBucketExact(left);
+  const rightBucket = categoryBucketExact(right);
+  if (leftBucket && rightBucket) return leftBucket === rightBucket;
+  return normalizeWords(left) === normalizeWords(right);
+}
+
+/**
+ * Apply only authoritative applicability metadata. Without it, generic extras
+ * may be shown, but an extra whose name suggests a specific vehicle class is
+ * omitted rather than inferred from whichever categories happen to be listed.
+ */
 export function insuranceExtrasForOffer(
   offer: CategoryOffer,
-  partners: Record<string, PartnerReqs>,
-  allOffers: CategoryOffer[] = [offer]
+  partners: Record<string, PartnerReqs>
 ): OfferInsuranceOption[] {
   const partner = partners[offer.tenant_id];
   if (!partner) return [];
-  const categoryKeys = new Map<string, string[]>();
-  for (const candidate of allOffers) {
-    const rawCategory = candidate.category_name || candidate.name;
-    const bucket = categoryBucketExact(rawCategory);
-    const key = bucket ?? `name:${normalizeWords(rawCategory)}`;
-    const terms = categoryKeys.get(key) ?? [];
-    terms.push(normalizeWords(rawCategory));
-    if (bucket) terms.push(normalizeWords(bucketLabel(bucket)));
-    terms.push(...(INSURANCE_CATEGORY_ALIASES[key] ?? []));
-    categoryKeys.set(key, terms);
-  }
-  const currentKey = categoryBucketExact(offer.category_name || offer.name) ?? `name:${normalizeWords(offer.category_name || offer.name)}`;
-  const allTerms = [...categoryKeys.entries()].flatMap(([key, terms]) => terms.map((term) => ({ key, term })));
+  const offerCategory = offer.category_name || offer.name;
   return (partner.notable_extras ?? [])
     .filter((extra) => /\b(insurance|protection|coverage|cover|deductible|collision|damage waiver|cdw|ldw|sli|pai|liability)\b/i.test(extra.name))
     .filter((extra) => {
-      const name = ` ${normalizeWords(extra.name)} `;
-      const mentioned = new Set(allTerms.filter(({ term }) => term && name.includes(` ${term} `)).map(({ key }) => key));
-      return mentioned.size === 0 || mentioned.has(currentKey);
+      const metadata = extra as InsuranceApplicabilityMetadata;
+      const declaredCategories = metadata.applicable_categories ??
+        (metadata.category_name != null ? [metadata.category_name] : null);
+      if (declaredCategories !== null) {
+        return declaredCategories.some((category) => sameVehicleCategory(category, offerCategory));
+      }
+      return !hasVehicleCategoryInName(extra.name);
     })
     .map((extra) => ({ extra, currency: partner.currency || offer.currency }));
+}
+
+/** Insurance charge in the partner's source currency for this rental length. */
+export function insuranceExtraPrice(extra: NotableExtra, rentalDays: number): number {
+  if (extra.flat_fee != null && extra.flat_fee > 0) return extra.flat_fee;
+  return (extra.daily_rate ?? 0) * rentalDays;
+}
+
+/** Estimate the selected offer and its extras in one consistent display currency. */
+export function bookingEstimate(
+  offer: CategoryOffer,
+  extras: OfferInsuranceOption[],
+  selectedExtraIds: string[],
+  rentalDays: number,
+  displayCurrency: DisplayCurrency
+): number {
+  const base = convertPrice((offer.from_price ?? 0) * rentalDays, offer.currency, displayCurrency);
+  const insurance = extras
+    .filter(({ extra }) => selectedExtraIds.includes(extra.id))
+    .reduce((sum, option) => sum + convertPrice(insuranceExtraPrice(option.extra, rentalDays), option.currency, displayCurrency), 0);
+  return base + insurance;
 }
 
 /** Rating shown on a class card — the booking partner's verified rating. */
@@ -293,12 +328,11 @@ export interface InsuranceOption { offer: CategoryOffer; extra: NotableExtra }
 
 export function insuranceOption(
   group: CategoryGroup,
-  partners: Record<string, PartnerReqs>,
-  allOffers: CategoryOffer[] = group.alternatives
+  partners: Record<string, PartnerReqs>
 ): InsuranceOption | null {
   let best: InsuranceOption | null = null;
   for (const o of group.alternatives) {
-    const extra = insuranceExtrasForOffer(o, partners, allOffers)[0]?.extra;
+    const extra = insuranceExtrasForOffer(o, partners)[0]?.extra;
     if (!extra) continue;
     if (!best || normalizedPrice(o) < normalizedPrice(best.offer)) {
       best = { offer: o, extra };
