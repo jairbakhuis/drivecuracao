@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router-dom";
-import { useEffect } from "react";
 import Layout from "../components/Layout";
 import NotFound from "./NotFound";
 import guideContent from "../data/travelGuides.json";
@@ -24,7 +23,6 @@ interface GuideSource {
 
 interface GuideArticleData {
   route: string;
-  path: string;
   language: string;
   eyebrow: string;
   headline: string;
@@ -56,14 +54,6 @@ export default function TravelGuideArticle() {
   const { pathname } = useLocation();
   const route = pathname.replace(/^\/+|\/+$/g, "");
   const article = articles.find((item) => item.route === route);
-  const language = article?.language ?? "en";
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    return () => {
-      document.documentElement.lang = "en";
-    };
-  }, [language]);
 
   if (!article) return <NotFound />;
 

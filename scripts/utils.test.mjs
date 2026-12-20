@@ -244,6 +244,14 @@ test("GA4 page locations retain only known routes and approved UTM parameters", 
     buildSafePageLocation("/guides/heb-je-een-auto-nodig-op-curacao/", "?bookingId=private&utm_source=guide", "https://drivecuracao.com"),
     "https://drivecuracao.com/guides/heb-je-een-auto-nodig-op-curacao?utm_source=guide",
   );
+  assert.equal(
+    buildSafePageLocation("/guides/renting-a-car-at-curacao-airport/", "?flight=private&utm_source=airport-guide", "https://drivecuracao.com"),
+    "https://drivecuracao.com/guides/renting-a-car-at-curacao-airport?utm_source=airport-guide",
+  );
+  assert.equal(
+    buildSafePageLocation("/guides/auto-huren-op-curacao-airport/", "?bookingId=private&utm_source=airport-guide", "https://drivecuracao.com"),
+    "https://drivecuracao.com/guides/auto-huren-op-curacao-airport?utm_source=airport-guide",
+  );
   assert.equal(buildSafePageLocation("/", "?utm_source=campaign-roel%40example.com&utm_medium=flight-5999-555-1234&utm_campaign=booking-ABC123&gclid=synthetic123456", "https://drivecuracao.com"), "https://drivecuracao.com/");
   assert.deepEqual(sanitizePageViewParameters({
     page_location: "https://drivecuracao.com/cars?pickup=2030-01-02&email=roel%40example.com&utm_source=synthetic",
@@ -274,6 +282,8 @@ test("GA4 referrers expose only the previous safe page or an external origin", (
   assert.equal(getSafePageTitle("/privacy", "Home page title"), "Privacy Policy | Drive Curaçao");
   assert.equal(getSafePageTitle("/guides/do-you-need-a-car-in-curacao/", "Personal title"), "Do You Need a Car in Curaçao? A Practical Guide | Drive Curaçao");
   assert.equal(getSafePageTitle("/guides/heb-je-een-auto-nodig-op-curacao", "Personal title"), "Heb je een auto nodig op Curaçao? Praktische gids | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/renting-a-car-at-curacao-airport/", "Personal title"), "Renting a Car at Curaçao Airport: A Complete Guide | Drive Curaçao");
+  assert.equal(getSafePageTitle("/guides/auto-huren-op-curacao-airport", "Personal title"), "Auto huren op Curaçao Airport: Alles wat je moet weten | Drive Curaçao");
   assert.equal(getSafePageTitle("/customer/roel@example.com", "Personal content"), "Drive Curaçao");
 });
 
