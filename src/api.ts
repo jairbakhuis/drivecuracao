@@ -250,15 +250,15 @@ export function insuranceOption(
 // optional upgrade — without ever exposing who the partner is.
 
 export interface CategoryGroup {
-  /** Stable grouping key (class + tier). */
+  /** Stable grouping key for one vehicle category, regardless of tier. */
   key: string;
-  /** Class key without the tier — used to keep a class's tier cards together. */
+  /** Canonical vehicle-category key. */
   classKey: string;
   /** Clean customer-facing title, e.g. "Compact", "SUV". */
   title: string;
-  /** Cheapest available offer in this (class, tier) — the Book default. */
+  /** Best-ranked offer in the category, used for the card summary. */
   best: CategoryOffer;
-  /** All offers in this (class, tier), cheapest first (includes `best`). */
+  /** All individual partner/tier offers in the category, best first. */
   alternatives: CategoryOffer[];
 }
 
@@ -289,7 +289,8 @@ export function groupOffers(
   partners?: Record<string, PartnerReqs>
 ): CategoryGroup[] {
   const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-  // One group per (class, tier): a class can show a Value card and a Newer card.
+  // One card per vehicle class. Keep all partner and age-tier variants in the
+  // group's alternatives so the shopper can choose the exact offer to book.
   const groups = new Map<string, { classKey: string; title: string; members: CategoryOffer[] }>();
 
   for (const o of offers) {
@@ -297,8 +298,7 @@ export function groupOffers(
     const bucket = categoryBucketExact(raw);
     const classKey = bucket ?? `name:${norm(raw)}`;
     const title = bucket ? bucketLabel(bucket) : (o.name || raw).trim();
-    const tier = o.tier ?? "standard";
-    const key = `${classKey}::${tier}`;
+    const key = classKey;
     const g = groups.get(key);
     if (g) g.members.push(o);
     else groups.set(key, { classKey, title, members: [o] });
@@ -315,8 +315,8 @@ export function groupOffers(
     out.push({ key, classKey, title, best: members[0], alternatives: members });
   }
 
-  // Order classes by their cheapest tier, and keep a class's tier cards adjacent
-  // (cheapest tier first within the class).
+  // Order categories by their lowest available real price. Tier variants stay
+  // together inside each category card.
   const classMin = new Map<string, number>();
   for (const g of out) {
     const p = g.best.from_price ?? Infinity;

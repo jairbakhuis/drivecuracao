@@ -822,10 +822,29 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
   gap: 8px;
 }
 .cat-offer-option-label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
 }
+.cat-offer-tier {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f6e7bd;
+  color: #59451a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.cat-offer-tier--standard { background: #e4ece9; color: #315753; }
+.cat-offer-tier--newer { background: #d8e8e1; color: #214c3c; }
 .cat-offer-option-price {
   color: var(--ink);
   font-size: 16px;

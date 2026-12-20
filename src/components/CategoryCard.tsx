@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, CarTier } from "../api";
+import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, CarTier, carTier } from "../api";
 import CategoryImage from "./CategoryImage";
 
 /** Optional peace-of-mind option surfaced for this class (see insuranceOption). */
@@ -71,6 +71,9 @@ export default function CategoryCard({
   const offerChoices = offers?.length ? offers : [offer];
   const [offersOpen, setOffersOpen] = useState(false);
   const offersId = useId();
+  const offerTiers = offerChoices.map((choice) => carTier(choice.specs?.year));
+  const firstTierKey = offerTiers[0]?.key;
+  const displayTier = offerTiers.every((choiceTier) => choiceTier?.key === firstTierKey) ? tier : null;
   const hasPrice = offer.from_price != null;
   return (
     <article className="cat-card">
@@ -82,8 +85,8 @@ export default function CategoryCard({
         />
         <span className="cat-representative">Representative vehicle</span>
         <span className="cat-tag">Local partner</span>
-        {tier && (
-          <span className={`cat-tier cat-tier--${tier.key}`} title={tier.blurb || tier.label}>{tier.label}</span>
+        {displayTier && (
+          <span className={`cat-tier cat-tier--${displayTier.key}`} title={displayTier.blurb || displayTier.label}>{displayTier.label}</span>
         )}
       </div>
       <div className="cat-body">
@@ -139,10 +142,15 @@ export default function CategoryCard({
                 aria-label={`Available offers for ${title || offer.name}`}
                 hidden={!offersOpen}
               >
-                {offerChoices.map((choice, index) => (
+                {offerChoices.map((choice, index) => {
+                  const choiceTier = carTier(choice.specs?.year);
+                  return (
                   <div className="cat-offer-option" key={`${choice.tenant_id}-${index}`}>
                     <div className="cat-offer-option-head">
-                      <span className="cat-offer-option-label">Partner offer {index + 1}</span>
+                      <span className="cat-offer-option-label">
+                        Partner offer {index + 1}
+                        {choiceTier && <span className={`cat-offer-tier cat-offer-tier--${choiceTier.key}`}>{choiceTier.label}</span>}
+                      </span>
                       <strong className="cat-offer-option-price">
                         {choice.from_price == null ? "Price on request" : (
                           <>From {displayPrice(choice.from_price, choice.currency, displayCurrency)}<span className="cat-per">/day</span></>
@@ -161,7 +169,8 @@ export default function CategoryCard({
                       Select offer
                     </button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           ) : (
