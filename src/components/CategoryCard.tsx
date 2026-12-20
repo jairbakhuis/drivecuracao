@@ -70,7 +70,12 @@ export default function CategoryCard({
   return (
     <article className="cat-card">
       <div className="cat-media">
-        <CategoryImage src={offer.image_url} name={offer.category_name || offer.name} alt={title || offer.name} />
+        <CategoryImage
+          src={offer.image_url}
+          name={offer.category_name || offer.name}
+          alt={`Representative photo of a ${title || offer.name} vehicle`}
+        />
+        <span className="cat-representative">Representative vehicle</span>
         <span className="cat-tag">Local partner</span>
         {tier && (
           <span className={`cat-tier cat-tier--${tier.key}`} title={tier.blurb || tier.label}>{tier.label}</span>
@@ -107,7 +112,14 @@ export default function CategoryCard({
               <b style={{ fontSize: 16 }}>On request</b>
             )}
           </div>
-          <button className="btn btn-teal" disabled={disabled} onClick={() => onBook(offer)}>Request car</button>
+          <button
+            className="btn btn-teal cat-book-button"
+            aria-label={`Request a ${title || offer.name} car`}
+            disabled={disabled}
+            onClick={() => onBook(offer)}
+          >
+            Request car
+          </button>
         </div>
       </div>
     </article>

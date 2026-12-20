@@ -90,6 +90,7 @@ export default function Cars() {
 
   return (
     <Layout>
+      <div className="cars-page">
       <header className="page-hero" style={{ "--hero-img": "url(/images/hero-cars.jpg)" } as React.CSSProperties}>
         <div className="container" style={{ position: "relative", zIndex: 2 }}>
           <span className="eyebrow on-dark">Browse cars</span>
@@ -231,6 +232,7 @@ export default function Cars() {
           onBooked={(r) => { setConfirmation({ result: r, offerCurrency: selected.offer.currency }); setSelected(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}
         />
       )}
+      </div>
     </Layout>
   );
 }
