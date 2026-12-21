@@ -2,7 +2,7 @@
 // The storefront is white-label: tenant_id is an opaque routing key and is
 // never shown to the customer.
 
-import { categoryBucketExact, bucketLabel } from "./categoryImage.ts";
+import { categoryBucketExact, bucketLabel, type CategoryBucket } from "./categoryImage.ts";
 
 const API_URL =
   "https://lppyxeoskelndowurxay.supabase.co/functions/v1/marketplace-api";
@@ -14,6 +14,11 @@ export interface Specs {
   fuel: string | null;
   aircon: boolean;
   year?: number | null;
+}
+
+/** A shopper-facing luggage value, including a truthful fallback when absent. */
+export function luggageLabel(specs?: Specs): string {
+  return specs?.luggage == null ? "Not specified" : String(specs.luggage);
 }
 
 /**
@@ -56,6 +61,19 @@ export interface CategoryOffer {
   specs?: Specs;
 }
 
+export interface OfferTier {
+  key: "value" | "standard" | "newer";
+  label: string;
+}
+
+/** Prefer the marketplace's explicit tier; infer from year only for older API rows. */
+export function offerTier(offer: Pick<CategoryOffer, "tier" | "specs">): OfferTier | null {
+  const key = offer.tier ?? carTier(offer.specs?.year)?.key;
+  if (!key) return null;
+  const labels: Record<OfferTier["key"], string> = { value: "Value", standard: "Standard", newer: "Newer" };
+  return { key, label: labels[key] };
+}
+
 export interface NotableExtra {
   id: string;
   name: string;
@@ -82,6 +100,120 @@ export interface PartnerReqs {
   avg_rating?: number | null;
   /** Number of published reviews behind avg_rating. */
   review_count?: number;
+}
+
+export interface OfferExtraOption {
+  extra: NotableExtra;
+  currency: string;
+}
+
+/** Insurance subset of the partner extras, used by category cards. */
+export type OfferInsuranceOption = OfferExtraOption;
+
+const CATEGORY_BUCKETS: CategoryBucket[] = [
+  "economy", "compact", "hatchback", "sedan", "suv", "pickup", "van", "luxury", "convertible",
+];
+
+function normalizeWords(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+const CATEGORY_NAME_HINTS = [
+  ...CATEGORY_BUCKETS.map((bucket) => bucketLabel(bucket)),
+  "small car", "large car", "minivan", "truck", "mid size", "midsize",
+].map(normalizeWords);
+
+/** Read-only applicability metadata, when the existing marketplace response includes it. */
+type InsuranceApplicabilityMetadata = NotableExtra & {
+  applicable_categories?: string[] | null;
+  category_name?: string | null;
+};
+
+function hasVehicleCategoryInName(name: string): boolean {
+  const words = ` ${normalizeWords(name)} `;
+  return CATEGORY_NAME_HINTS.some((hint) => hint && words.includes(` ${hint} `));
+}
+
+function sameVehicleCategory(left: string, right: string): boolean {
+  const leftBucket = categoryBucketExact(left);
+  const rightBucket = categoryBucketExact(right);
+  if (leftBucket && rightBucket) return leftBucket === rightBucket;
+  return normalizeWords(left) === normalizeWords(right);
+}
+
+function isInsuranceExtra(extra: NotableExtra): boolean {
+  return /\b(insurance|protection|coverage|cover|deductible|collision|damage waiver|cdw|ldw|sli|pai|liability)\b/i.test(extra.name);
+}
+
+function insuranceExtraAppliesToOffer(extra: NotableExtra, offer: CategoryOffer): boolean {
+  const metadata = extra as InsuranceApplicabilityMetadata;
+  const declaredCategories = metadata.applicable_categories ??
+    (metadata.category_name != null ? [metadata.category_name] : null);
+  if (declaredCategories !== null) {
+    return declaredCategories.some((category) => sameVehicleCategory(category, offer.category_name || offer.name));
+  }
+  return !hasVehicleCategoryInName(extra.name);
+}
+
+/**
+ * All partner add-ons that can be selected for this offer. Non-insurance extras
+ * remain available; the insurance subset uses conservative applicability rules.
+ */
+export function bookingExtrasForOffer(
+  offer: CategoryOffer,
+  partners: Record<string, PartnerReqs>
+): OfferExtraOption[] {
+  const partner = partners[offer.tenant_id];
+  if (!partner) return [];
+  return (partner.notable_extras ?? [])
+    .filter((extra) => !isInsuranceExtra(extra) || insuranceExtraAppliesToOffer(extra, offer))
+    .map((extra) => ({ extra, currency: partner.currency || offer.currency }));
+}
+
+/** Insurance choices for the category card; applicability is identical to the modal subset. */
+export function insuranceExtrasForOffer(
+  offer: CategoryOffer,
+  partners: Record<string, PartnerReqs>
+): OfferInsuranceOption[] {
+  return bookingExtrasForOffer(offer, partners).filter(({ extra }) => isInsuranceExtra(extra));
+}
+
+export type ExtraPricing =
+  | { kind: "flat"; amount: number }
+  | { kind: "daily"; amount: number }
+  | { kind: "unknown" };
+
+/** Positive flat fees take precedence; otherwise use an explicit daily rate. */
+export function extraPricing(extra: NotableExtra): ExtraPricing {
+  if (extra.flat_fee != null && extra.flat_fee > 0) return { kind: "flat", amount: extra.flat_fee };
+  if (extra.daily_rate != null) return { kind: "daily", amount: extra.daily_rate };
+  return { kind: "unknown" };
+}
+
+/** Charge in the partner's source currency, or null when it is genuinely unknown. */
+export function extraCharge(extra: NotableExtra, rentalDays: number): number | null {
+  const pricing = extraPricing(extra);
+  if (pricing.kind === "unknown") return null;
+  return pricing.kind === "flat" ? pricing.amount : pricing.amount * rentalDays;
+}
+
+/** Estimate the selected offer and its extras in one consistent display currency. */
+export function bookingEstimate(
+  offer: CategoryOffer,
+  extras: OfferExtraOption[],
+  selectedExtraIds: string[],
+  rentalDays: number,
+  displayCurrency: DisplayCurrency
+): number | null {
+  const base = convertPrice((offer.from_price ?? 0) * rentalDays, offer.currency, displayCurrency);
+  let extrasTotal = 0;
+  for (const option of extras) {
+    if (!selectedExtraIds.includes(option.extra.id)) continue;
+    const charge = extraCharge(option.extra, rentalDays);
+    if (charge == null) return null;
+    extrasTotal += convertPrice(charge, option.currency, displayCurrency);
+  }
+  return base + extrasTotal;
 }
 
 /** Rating shown on a class card — the booking partner's verified rating. */
@@ -231,9 +363,9 @@ export function insuranceOption(
 ): InsuranceOption | null {
   let best: InsuranceOption | null = null;
   for (const o of group.alternatives) {
-    const extra = partners[o.tenant_id]?.notable_extras?.[0];
+    const extra = insuranceExtrasForOffer(o, partners)[0]?.extra;
     if (!extra) continue;
-    if (!best || (o.from_price ?? Infinity) < (best.offer.from_price ?? Infinity)) {
+    if (!best || normalizedPrice(o) < normalizedPrice(best.offer)) {
       best = { offer: o, extra };
     }
   }
@@ -250,33 +382,51 @@ export function insuranceOption(
 // optional upgrade — without ever exposing who the partner is.
 
 export interface CategoryGroup {
-  /** Stable grouping key (class + tier). */
+  /** Stable grouping key for one vehicle category, regardless of tier. */
   key: string;
-  /** Class key without the tier — used to keep a class's tier cards together. */
+  /** Canonical vehicle-category key. */
   classKey: string;
   /** Clean customer-facing title, e.g. "Compact", "SUV". */
   title: string;
-  /** Cheapest available offer in this (class, tier) — the Book default. */
+  /** Rating-adjusted representative offer; never used to calculate the category minimum. */
   best: CategoryOffer;
-  /** All offers in this (class, tier), cheapest first (includes `best`). */
+  /** Actual lowest daily rate after converting every offer to USD, regardless of rating rank. */
+  lowestPriceOffer: CategoryOffer | null;
+  /** All individual partner/tier offers in the category, best first. */
   alternatives: CategoryOffer[];
 }
 
 const cheapestFirst = (a: CategoryOffer, b: CategoryOffer) =>
-  (a.from_price ?? Infinity) - (b.from_price ?? Infinity);
+  normalizedPrice(a) - normalizedPrice(b);
+
+function normalizedPrice(offer: CategoryOffer): number {
+  return offer.from_price == null || !Number.isFinite(offer.from_price)
+    ? Infinity
+    : convertPrice(offer.from_price, offer.currency, "USD");
+}
+
+/** Find the real lowest-priced offer independently of rating-adjusted ranking. */
+export function lowestPricedOffer(offers: CategoryOffer[]): CategoryOffer | null {
+  return offers.reduce<CategoryOffer | null>((lowest, candidate) => {
+    const candidatePrice = normalizedPrice(candidate);
+    if (!Number.isFinite(candidatePrice)) return lowest;
+    return lowest == null || candidatePrice < normalizedPrice(lowest) ? candidate : lowest;
+  }, null);
+}
 
 /**
  * Effective price used to RANK offers — real price nudged down slightly for a
  * strongly-rated partner, so quality wins some placements instead of a pure
  * race to the bottom (MARKETPLACE_PLAN §3b: don't rank on price alone). The
- * displayed price is always the real `from_price`; this only affects ordering.
+ * the USD-normalized category minimum is calculated separately and never uses
+ * this rating adjustment.
  *
  * Conservative and self-disabling: a partner needs ≥3 reviews to earn any
  * boost, and the boost is capped at 6% (a 4.5★ partner competes as if ~5%
  * cheaper). With no reviews yet, the boost is 0 → identical to cheapest-first.
  */
 function rankPrice(o: CategoryOffer, partners?: Record<string, PartnerReqs>): number {
-  const price = o.from_price ?? Infinity;
+  const price = normalizedPrice(o);
   if (!partners || !isFinite(price)) return price;
   const p = partners[o.tenant_id];
   if (!p || p.avg_rating == null || !p.review_count || p.review_count < 3) return price;
@@ -289,7 +439,8 @@ export function groupOffers(
   partners?: Record<string, PartnerReqs>
 ): CategoryGroup[] {
   const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-  // One group per (class, tier): a class can show a Value card and a Newer card.
+  // One card per vehicle class. Keep all partner and age-tier variants in the
+  // group's alternatives so the shopper can choose the exact offer to book.
   const groups = new Map<string, { classKey: string; title: string; members: CategoryOffer[] }>();
 
   for (const o of offers) {
@@ -297,8 +448,7 @@ export function groupOffers(
     const bucket = categoryBucketExact(raw);
     const classKey = bucket ?? `name:${norm(raw)}`;
     const title = bucket ? bucketLabel(bucket) : (o.name || raw).trim();
-    const tier = o.tier ?? "standard";
-    const key = `${classKey}::${tier}`;
+    const key = classKey;
     const g = groups.get(key);
     if (g) g.members.push(o);
     else groups.set(key, { classKey, title, members: [o] });
@@ -312,14 +462,21 @@ export function groupOffers(
   const out: CategoryGroup[] = [];
   for (const [key, { classKey, title, members }] of groups) {
     members.sort(blendedFirst);
-    out.push({ key, classKey, title, best: members[0], alternatives: members });
+    out.push({
+      key,
+      classKey,
+      title,
+      best: members[0],
+      lowestPriceOffer: lowestPricedOffer(members),
+      alternatives: members,
+    });
   }
 
-  // Order classes by their cheapest tier, and keep a class's tier cards adjacent
-  // (cheapest tier first within the class).
+  // Order categories by their lowest available real price. Tier variants stay
+  // together inside each category card.
   const classMin = new Map<string, number>();
   for (const g of out) {
-    const p = g.best.from_price ?? Infinity;
+    const p = g.lowestPriceOffer ? normalizedPrice(g.lowestPriceOffer) : Infinity;
     if (!classMin.has(g.classKey) || p < classMin.get(g.classKey)!) classMin.set(g.classKey, p);
   }
   out.sort((a, b) =>

@@ -5,7 +5,7 @@ import CategoryCard from "../components/CategoryCard";
 import BookingModal from "../components/BookingModal";
 import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
-  listCategories, groupOffers, insuranceOption, ratingFor, carTier, displayPrice,
+  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, offerTier, displayPrice,
 } from "../api";
 import { todayPlus, daysBetween, addCalendarDays, isCalendarDate } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
@@ -190,24 +190,23 @@ export default function Cars() {
 
               <div className="cats">
                 {groups.map((g) => {
-                  const ins = insuranceOption(g, partners);
-                  const cardIns = ins ? {
-                    sameAsBest: ins.offer.tenant_id === g.best.tenant_id,
-                    priceFrom: ins.offer.from_price ?? 0,
-                    currency: ins.offer.currency,
-                    onBook: () => setSelected({ offer: ins.offer, preselectExtraId: ins.extra.id }),
-                  } : undefined;
                   return (
                     <CategoryCard
                       key={g.key}
                       offer={g.best}
+                      offers={g.alternatives}
+                      lowestPriceOffer={g.lowestPriceOffer}
                       title={g.title}
                       disabled={!datesValid}
                       displayCurrency={displayCurrency}
-                      insurance={cardIns}
                       rating={ratingFor(g.best, partners)}
-                      tier={carTier(g.best.specs?.year)}
-                      onBook={(o) => setSelected({ offer: o })}
+                      ratingForOffer={(o) => ratingFor(o, partners)}
+                      insuranceForOffer={(o) => insuranceExtrasForOffer(o, partners)}
+                      tier={offerTier(g.best)}
+                      onBook={(o, preselectExtraId) => setSelected({
+                        offer: o,
+                        ...(preselectExtraId ? { preselectExtraId } : {}),
+                      })}
                     />
                   );
                 })}

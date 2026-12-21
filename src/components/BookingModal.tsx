@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CategoryOffer, BookingResult, PartnerReqs, NotableExtra, DisplayCurrency, createBooking, displayPrice, carTier } from "../api";
+import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, formatPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
 import CategoryImage from "./CategoryImage";
 import { curacaoLocalDateTimeISO } from "../utils";
 
@@ -20,11 +20,6 @@ interface Props {
 }
 
 /** Price of an add-on for the whole rental (flat fee, or daily × days). */
-function extraPrice(e: NotableExtra, days: number): number {
-  if (e.flat_fee && e.flat_fee > 0) return e.flat_fee;
-  return (e.daily_rate || 0) * days;
-}
-
 // White-label pickup/drop-off choices. We never show a partner's branded
 // locations (that would reveal who they are); we capture where the customer
 // wants to meet, and the rental company confirms the exact spot afterwards.
@@ -111,17 +106,16 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
     };
   }, []);
 
-  const extras = reqs?.notable_extras ?? [];
+  const partnerMap: Record<string, PartnerReqs> = reqs ? { [offer.tenant_id]: reqs } : {};
+  const extras = bookingExtrasForOffer(offer, partnerMap);
   const [chosenExtras, setChosenExtras] = useState<string[]>(
-    preselectExtraId && extras.some((e) => e.id === preselectExtraId) ? [preselectExtraId] : []
+    preselectExtraId && extras.some(({ extra }) => extra.id === preselectExtraId) ? [preselectExtraId] : []
   );
   const toggleExtra = (id: string) =>
     setChosenExtras((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
-  const money = (amount: number) => displayPrice(amount, offer.currency, displayCurrency);
-  const base = (offer.from_price ?? 0) * rentalDays;
-  const extrasTotal = extras.filter((e) => chosenExtras.includes(e.id)).reduce((s, e) => s + extraPrice(e, rentalDays), 0);
-  const estTotal = base + extrasTotal;
+  const money = (amount: number, sourceCurrency = offer.currency) => displayPrice(amount, sourceCurrency, displayCurrency);
+  const estTotal = bookingEstimate(offer, extras, chosenExtras, rentalDays, displayCurrency);
 
   // Defaults are deliberately strict when we don't have the partner's rules yet
   // (license expected), so we never under-collect. The server enforces the rest.
@@ -213,7 +207,9 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
         <p id="booking-dialog-summary" className="modal-sub">
           {pickupDate} {pickupTime} → {returnDate} {returnTime} (Curaçao local time) · {rentalDays} day{rentalDays !== 1 ? "s" : ""}
           {offer.from_price != null && (
-            <> · est. <b>{money(estTotal)}</b> total · pay at pickup</>
+            estTotal == null
+              ? <> · total estimate unavailable (add-on price on request) · pay at pickup</>
+              : <> · est. <b>{formatPrice(estTotal, displayCurrency)}</b> total · pay at pickup</>
           )}
         </p>
         {displayCurrency !== offer.currency && (
@@ -225,15 +221,15 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
           <span>Local company confirms by email</span>
         </div>
         {(() => {
-          const tier = carTier(offer.specs?.year);
-          return tier && tier.blurb ? (
+          const tier = offerTier(offer);
+          return tier ? (
             <p className={`modal-tier modal-tier--${tier.key}`}>
-              <b>{tier.label} car.</b> {tier.blurb}
+              <b>{tier.label} car.</b>
             </p>
           ) : null;
         })()}
         {reqs?.deposit_enabled && reqs.deposit_amount ? (
-          <p className="modal-note">A refundable deposit of {money(reqs.deposit_amount)} is held at pickup.</p>
+          <p className="modal-note">A refundable deposit of {money(reqs.deposit_amount, reqs.currency)} is held at pickup.</p>
         ) : null}
 
         <form className="form" onSubmit={submit}>
@@ -269,14 +265,24 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
             <>
               <p className="form-section">Add-ons <span className="opt">(optional)</span></p>
               <div className="addons">
-                {extras.map((e) => {
-                  const perDay = !(e.flat_fee && e.flat_fee > 0);
+                {extras.map(({ extra, currency }) => {
+                  const pricing = extraPricing(extra);
+                  const charge = extraCharge(extra, rentalDays);
                   return (
-                    <label key={e.id} className="addon">
-                      <input type="checkbox" checked={chosenExtras.includes(e.id)} onChange={() => toggleExtra(e.id)} />
-                      <span className="addon-name">{e.name}</span>
+                    <label key={extra.id} className="addon">
+                      <input type="checkbox" checked={chosenExtras.includes(extra.id)} onChange={() => toggleExtra(extra.id)} />
+                      <span className="addon-name">{extra.name}</span>
                       <span className="addon-price">
-                        +{money(extraPrice(e, rentalDays))}{perDay ? <span className="addon-rate"> · {money(e.daily_rate || 0)}/day</span> : null}
+                        {charge == null
+                          ? "Price on request"
+                          : <>
+                              +{money(charge, currency)}
+                              {pricing.kind === "daily"
+                                ? <span className="addon-rate"> · {money(pricing.amount, currency)}/day</span>
+                                : pricing.kind === "flat"
+                                  ? <span className="addon-rate"> · one-time</span>
+                                  : null}
+                            </>}
                       </span>
                     </label>
                   );
