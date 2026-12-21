@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, formatPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
 import CategoryImage from "./CategoryImage";
 import { curacaoLocalDateTimeISO } from "../utils";
@@ -326,12 +327,16 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
           </div>
 
           {error && <p className="form-error" role="alert">{error}</p>}
+          <p className="form-privacy-notice">
+            Your contact and any driver details you provide are sent through our marketplace service to the selected
+            rental company to handle your request. Read our <Link to="/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> for details.
+          </p>
           <button className="btn btn-coral btn-block" disabled={submitting}>
             {submitting ? "Sending…" : "Book now — pay at pickup"}
           </button>
           <p className="form-fine">
-            No payment now. Free cancellation before pickup. Your details go straight to the local rental
-            company, who confirms and meets you at pickup.
+            No payment now. Free cancellation before pickup. The selected local rental company confirms your request
+            and meets you at pickup.
           </p>
         </form>
       </div>
