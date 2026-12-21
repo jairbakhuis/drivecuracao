@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  bookingExtrasForOffer,
   bookingEstimate,
   createBooking,
   displayPrice,
+  extraCharge,
+  extraPricing,
   groupOffers,
-  insuranceExtraPrice,
   insuranceExtrasForOffer,
   luggageLabel,
   offerTier,
@@ -125,7 +127,7 @@ test("category minimum converts mixed currencies independently of rating ranking
   assert.equal(ratingFor(lowXcg, partners), null);
 });
 
-test("insurance applicability does not depend on available categories and omits uncertain class-specific extras", () => {
+test("booking modal preserves non-insurance add-ons while sharing conservative insurance filtering", () => {
   const compact = offer("partner", 50);
   const partners = {
     partner: {
@@ -136,31 +138,50 @@ test("insurance applicability does not depend on available categories and omits 
         { id: "generic", name: "Reduced Deductible Insurance", daily_rate: 10, flat_fee: 0 },
         { id: "authoritative-compact", name: "All Risk Insurance", applicable_categories: ["Compact"], daily_rate: 20, flat_fee: 0 },
         { id: "authoritative-suv", name: "All Risk Insurance", category_name: "SUV", daily_rate: 30, flat_fee: 0 },
-        { id: "not-insurance", name: "Child seat", daily_rate: 5, flat_fee: 0 },
+        { id: "child-seat", name: "Child seat", daily_rate: 5, flat_fee: 0 },
+        { id: "unknown-seat", name: "Child seat deposit", daily_rate: null, flat_fee: null },
       ],
     },
   };
 
-  // No SUV offer is provided here. The chooser and modal call this same helper,
-  // so an SUV-named add-on cannot become generic merely because SUVs are absent.
-  const options = insuranceExtrasForOffer(compact, partners);
-  assert.deepEqual(options.map(({ extra }) => extra.id), ["generic", "authoritative-compact"]);
-  assert.ok(options.every((option) => option.currency === "XCG"));
+  // No SUV offer is available. Both surfaces use the same insurance applicability
+  // rule: generic/authoritatively Compact extras remain, uncertain class names do not.
+  const chooser = insuranceExtrasForOffer(compact, partners);
+  const modal = bookingExtrasForOffer(compact, partners);
+  assert.deepEqual(chooser.map(({ extra }) => extra.id), ["generic", "authoritative-compact"]);
+  assert.ok(modal.some(({ extra }) => extra.id === "child-seat"));
+  assert.ok(modal.some(({ extra }) => extra.id === "unknown-seat"));
+  assert.ok(!modal.some(({ extra }) => ["suv-only", "name-only-compact", "authoritative-suv"].includes(extra.id)));
+  assert.ok(chooser.every((option) => option.currency === "XCG"));
+  assert.deepEqual(extraPricing(modal.find(({ extra }) => extra.id === "child-seat").extra), { kind: "daily", amount: 5 });
+  assert.equal(extraCharge(modal.find(({ extra }) => extra.id === "child-seat").extra, 5), 25);
 });
 
-test("insurance amounts and booking estimates convert each source currency before summing", () => {
+test("flat fees take precedence over daily rates and estimates convert each source currency", () => {
   const selectedOffer = offer("tenant", 25, { currency: "USD", tier: "standard" });
   const insurance = {
     extra: { id: "insurance-xcg", name: "Daily cover", daily_rate: 10, flat_fee: 0 },
     currency: "XCG",
   };
+  const flat = { ...insurance.extra, flat_fee: 14 };
 
-  assert.equal(insuranceExtraPrice(insurance.extra, 5), 50);
+  assert.equal(extraCharge(insurance.extra, 5), 50);
   assert.equal(displayPrice(insurance.extra.daily_rate, insurance.currency, "USD"), "$5.59");
   assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "USD").toFixed(2), "152.93");
   assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "XCG").toFixed(2), "273.75");
-  assert.equal(bookingEstimate(selectedOffer, [insurance], [], 5, "USD").toFixed(2), "125.00");
-  assert.equal(insuranceExtraPrice({ ...insurance.extra, flat_fee: 14 }, 5), 14);
+  assert.deepEqual(extraPricing(flat), { kind: "flat", amount: 14 });
+  assert.equal(extraCharge(flat, 5), 14);
+});
+
+test("unknown add-on prices are not treated as free in booking estimates", () => {
+  const selectedOffer = offer("tenant", 25, { currency: "USD" });
+  const unknown = {
+    extra: { id: "unknown", name: "Child seat", daily_rate: null, flat_fee: null },
+    currency: "XCG",
+  };
+  assert.deepEqual(extraPricing(unknown.extra), { kind: "unknown" });
+  assert.equal(extraCharge(unknown.extra, 5), null);
+  assert.equal(bookingEstimate(selectedOffer, [unknown], [unknown.extra.id], 5, "USD"), null);
 });
 
 test("createBooking forwards the exact selected partner and tier through a local fetch stub", async () => {

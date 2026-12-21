@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, formatPrice, offerTier, insuranceExtrasForOffer, insuranceExtraPrice, bookingEstimate } from "../api";
+import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, formatPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
 import CategoryImage from "./CategoryImage";
 import { curacaoLocalDateTimeISO } from "../utils";
 
@@ -107,7 +107,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
   }, []);
 
   const partnerMap: Record<string, PartnerReqs> = reqs ? { [offer.tenant_id]: reqs } : {};
-  const extras = insuranceExtrasForOffer(offer, partnerMap);
+  const extras = bookingExtrasForOffer(offer, partnerMap);
   const [chosenExtras, setChosenExtras] = useState<string[]>(
     preselectExtraId && extras.some(({ extra }) => extra.id === preselectExtraId) ? [preselectExtraId] : []
   );
@@ -207,7 +207,9 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
         <p id="booking-dialog-summary" className="modal-sub">
           {pickupDate} {pickupTime} → {returnDate} {returnTime} (Curaçao local time) · {rentalDays} day{rentalDays !== 1 ? "s" : ""}
           {offer.from_price != null && (
-                <> · est. <b>{formatPrice(estTotal, displayCurrency)}</b> total · pay at pickup</>
+            estTotal == null
+              ? <> · total estimate unavailable (add-on price on request) · pay at pickup</>
+              : <> · est. <b>{formatPrice(estTotal, displayCurrency)}</b> total · pay at pickup</>
           )}
         </p>
         {displayCurrency !== offer.currency && (
@@ -264,13 +266,23 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
               <p className="form-section">Add-ons <span className="opt">(optional)</span></p>
               <div className="addons">
                 {extras.map(({ extra, currency }) => {
-                  const perDay = !(extra.flat_fee && extra.flat_fee > 0);
+                  const pricing = extraPricing(extra);
+                  const charge = extraCharge(extra, rentalDays);
                   return (
                     <label key={extra.id} className="addon">
                       <input type="checkbox" checked={chosenExtras.includes(extra.id)} onChange={() => toggleExtra(extra.id)} />
                       <span className="addon-name">{extra.name}</span>
                       <span className="addon-price">
-                        +{money(insuranceExtraPrice(extra, rentalDays), currency)}{perDay ? <span className="addon-rate"> · {money(extra.daily_rate || 0, currency)}/day</span> : null}
+                        {charge == null
+                          ? "Price on request"
+                          : <>
+                              +{money(charge, currency)}
+                              {pricing.kind === "daily"
+                                ? <span className="addon-rate"> · {money(pricing.amount, currency)}/day</span>
+                                : pricing.kind === "flat"
+                                  ? <span className="addon-rate"> · one-time</span>
+                                  : null}
+                            </>}
                       </span>
                     </label>
                   );

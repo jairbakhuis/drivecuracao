@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, OfferTier, OfferInsuranceOption, offerTier, luggageLabel } from "../api";
+import { CategoryOffer, Specs, DisplayCurrency, displayPrice, CardRating, OfferTier, OfferInsuranceOption, offerTier, luggageLabel, extraPricing } from "../api";
 import CategoryImage from "./CategoryImage";
 
 function Spec({ icon, label }: { icon: JSX.Element; label: string }) {
@@ -62,29 +62,32 @@ function OfferInsuranceDetails({
   return (
     <div className="cat-offer-insurance-list" role="group" aria-label={`Applicable insurance options for ${offerLabel}`}>
       <span className="cat-offer-insurance-title"><IconShield /> Insurance options</span>
-      {options.map(({ extra, currency }) => (
-        <div className="cat-offer-insurance-option" key={extra.id}>
-          <div className="cat-offer-insurance-copy">
-            <strong>{extra.name}</strong>
-            <span>
-              {extra.daily_rate != null
-                ? `+ ${displayPrice(extra.daily_rate, currency, displayCurrency)}/day`
-                : extra.flat_fee != null
-                  ? `+ ${displayPrice(extra.flat_fee, currency, displayCurrency)} one-time`
-                  : "Price on request"}
-            </span>
+      {options.map(({ extra, currency }) => {
+        const pricing = extraPricing(extra);
+        return (
+          <div className="cat-offer-insurance-option" key={extra.id}>
+            <div className="cat-offer-insurance-copy">
+              <strong>{extra.name}</strong>
+              <span>
+                {pricing.kind === "flat"
+                  ? `+ ${displayPrice(pricing.amount, currency, displayCurrency)} one-time`
+                  : pricing.kind === "daily"
+                    ? `+ ${displayPrice(pricing.amount, currency, displayCurrency)}/day`
+                    : "Price on request"}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="cat-offer-insurance-select"
+              aria-label={`Select ${offerLabel} with ${extra.name}`}
+              disabled={disabled}
+              onClick={() => onSelect(extra.id)}
+            >
+              Choose with insurance
+            </button>
           </div>
-          <button
-            type="button"
-            className="cat-offer-insurance-select"
-            aria-label={`Select ${offerLabel} with ${extra.name}`}
-            disabled={disabled}
-            onClick={() => onSelect(extra.id)}
-          >
-            Choose with insurance
-          </button>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

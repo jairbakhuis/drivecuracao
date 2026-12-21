@@ -102,10 +102,13 @@ export interface PartnerReqs {
   review_count?: number;
 }
 
-export interface OfferInsuranceOption {
+export interface OfferExtraOption {
   extra: NotableExtra;
   currency: string;
 }
+
+/** Insurance subset of the partner extras, used by category cards. */
+export type OfferInsuranceOption = OfferExtraOption;
 
 const CATEGORY_BUCKETS: CategoryBucket[] = [
   "economy", "compact", "hatchback", "sedan", "suv", "pickup", "van", "luxury", "convertible",
@@ -138,51 +141,79 @@ function sameVehicleCategory(left: string, right: string): boolean {
   return normalizeWords(left) === normalizeWords(right);
 }
 
+function isInsuranceExtra(extra: NotableExtra): boolean {
+  return /\b(insurance|protection|coverage|cover|deductible|collision|damage waiver|cdw|ldw|sli|pai|liability)\b/i.test(extra.name);
+}
+
+function insuranceExtraAppliesToOffer(extra: NotableExtra, offer: CategoryOffer): boolean {
+  const metadata = extra as InsuranceApplicabilityMetadata;
+  const declaredCategories = metadata.applicable_categories ??
+    (metadata.category_name != null ? [metadata.category_name] : null);
+  if (declaredCategories !== null) {
+    return declaredCategories.some((category) => sameVehicleCategory(category, offer.category_name || offer.name));
+  }
+  return !hasVehicleCategoryInName(extra.name);
+}
+
 /**
- * Apply only authoritative applicability metadata. Without it, generic extras
- * may be shown, but an extra whose name suggests a specific vehicle class is
- * omitted rather than inferred from whichever categories happen to be listed.
+ * All partner add-ons that can be selected for this offer. Non-insurance extras
+ * remain available; the insurance subset uses conservative applicability rules.
  */
+export function bookingExtrasForOffer(
+  offer: CategoryOffer,
+  partners: Record<string, PartnerReqs>
+): OfferExtraOption[] {
+  const partner = partners[offer.tenant_id];
+  if (!partner) return [];
+  return (partner.notable_extras ?? [])
+    .filter((extra) => !isInsuranceExtra(extra) || insuranceExtraAppliesToOffer(extra, offer))
+    .map((extra) => ({ extra, currency: partner.currency || offer.currency }));
+}
+
+/** Insurance choices for the category card; applicability is identical to the modal subset. */
 export function insuranceExtrasForOffer(
   offer: CategoryOffer,
   partners: Record<string, PartnerReqs>
 ): OfferInsuranceOption[] {
-  const partner = partners[offer.tenant_id];
-  if (!partner) return [];
-  const offerCategory = offer.category_name || offer.name;
-  return (partner.notable_extras ?? [])
-    .filter((extra) => /\b(insurance|protection|coverage|cover|deductible|collision|damage waiver|cdw|ldw|sli|pai|liability)\b/i.test(extra.name))
-    .filter((extra) => {
-      const metadata = extra as InsuranceApplicabilityMetadata;
-      const declaredCategories = metadata.applicable_categories ??
-        (metadata.category_name != null ? [metadata.category_name] : null);
-      if (declaredCategories !== null) {
-        return declaredCategories.some((category) => sameVehicleCategory(category, offerCategory));
-      }
-      return !hasVehicleCategoryInName(extra.name);
-    })
-    .map((extra) => ({ extra, currency: partner.currency || offer.currency }));
+  return bookingExtrasForOffer(offer, partners).filter(({ extra }) => isInsuranceExtra(extra));
 }
 
-/** Insurance charge in the partner's source currency for this rental length. */
-export function insuranceExtraPrice(extra: NotableExtra, rentalDays: number): number {
-  if (extra.flat_fee != null && extra.flat_fee > 0) return extra.flat_fee;
-  return (extra.daily_rate ?? 0) * rentalDays;
+export type ExtraPricing =
+  | { kind: "flat"; amount: number }
+  | { kind: "daily"; amount: number }
+  | { kind: "unknown" };
+
+/** Positive flat fees take precedence; otherwise use an explicit daily rate. */
+export function extraPricing(extra: NotableExtra): ExtraPricing {
+  if (extra.flat_fee != null && extra.flat_fee > 0) return { kind: "flat", amount: extra.flat_fee };
+  if (extra.daily_rate != null) return { kind: "daily", amount: extra.daily_rate };
+  return { kind: "unknown" };
+}
+
+/** Charge in the partner's source currency, or null when it is genuinely unknown. */
+export function extraCharge(extra: NotableExtra, rentalDays: number): number | null {
+  const pricing = extraPricing(extra);
+  if (pricing.kind === "unknown") return null;
+  return pricing.kind === "flat" ? pricing.amount : pricing.amount * rentalDays;
 }
 
 /** Estimate the selected offer and its extras in one consistent display currency. */
 export function bookingEstimate(
   offer: CategoryOffer,
-  extras: OfferInsuranceOption[],
+  extras: OfferExtraOption[],
   selectedExtraIds: string[],
   rentalDays: number,
   displayCurrency: DisplayCurrency
-): number {
+): number | null {
   const base = convertPrice((offer.from_price ?? 0) * rentalDays, offer.currency, displayCurrency);
-  const insurance = extras
-    .filter(({ extra }) => selectedExtraIds.includes(extra.id))
-    .reduce((sum, option) => sum + convertPrice(insuranceExtraPrice(option.extra, rentalDays), option.currency, displayCurrency), 0);
-  return base + insurance;
+  let extrasTotal = 0;
+  for (const option of extras) {
+    if (!selectedExtraIds.includes(option.extra.id)) continue;
+    const charge = extraCharge(option.extra, rentalDays);
+    if (charge == null) return null;
+    extrasTotal += convertPrice(charge, option.currency, displayCurrency);
+  }
+  return base + extrasTotal;
 }
 
 /** Rating shown on a class card — the booking partner's verified rating. */
