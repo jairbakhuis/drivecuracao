@@ -329,7 +329,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
           {error && <p className="form-error" role="alert">{error}</p>}
           <p className="form-privacy-notice">
             Your contact and any driver details you provide are sent through our marketplace service to the selected
-            rental company to handle your request. Read our <Link to="/privacy/">Privacy Policy</Link> for details.
+            rental company to handle your request. Read our <Link to="/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> for details.
           </p>
           <button className="btn btn-coral btn-block" disabled={submitting}>
             {submitting ? "Sending…" : "Book now — pay at pickup"}
