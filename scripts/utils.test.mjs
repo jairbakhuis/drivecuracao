@@ -202,14 +202,17 @@ test("live marketplace category requests keep the existing API contract", async 
   };
 
   try {
-    const result = await listCategories("2026-12-20", "2026-12-25");
+    const result = await listCategories(
+      curacaoLocalDateTimeISO("2026-12-20", "10:00"),
+      curacaoLocalDateTimeISO("2026-12-25", "18:00"),
+    );
     assert.deepEqual(result, { categories: [], partners: {} });
     assert.equal(request.url, "https://lppyxeoskelndowurxay.supabase.co/functions/v1/marketplace-api");
     assert.equal(request.method, "POST");
     assert.deepEqual(request.body, {
       action: "list_categories",
-      pickup_date: "2026-12-20",
-      return_date: "2026-12-25",
+      pickup_date: "2026-12-20T10:00:00-04:00",
+      return_date: "2026-12-25T18:00:00-04:00",
     });
   } finally {
     globalThis.fetch = originalFetch;

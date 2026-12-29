@@ -8,7 +8,7 @@ import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
   listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, taxNote, offerTier, displayPrice, formatPrice, bookedPriceLines,
 } from "../api";
-import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime } from "../utils";
+import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime, curacaoLocalDateTimeISO } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
 import { RENTAL_PARTNERS_PATH } from "../partnerNavigation";
 import { rememberRequest, totalsByCurrency, type VisitRequest } from "../visitRequests";
@@ -68,7 +68,7 @@ export default function Cars() {
     setParams({ pickup: pickupDate, return: returnDate, pickupTime, returnTime }, { replace: true });
   }, [pickupDate, returnDate, pickupTime, returnTime, setParams]);
 
-  // Re-fetch availability whenever the dates change (date-aware listing).
+  // Re-fetch availability whenever a date or time changes (date-aware listing).
   // Never substitute an undated listing if the date-aware request fails: that
   // could present unavailable cars as available for the selected dates.
   useEffect(() => {
@@ -87,7 +87,10 @@ export default function Cars() {
     const asList = (r: { categories?: unknown }) => (Array.isArray(r?.categories) ? (r.categories as CategoryOffer[]) : []);
     (async () => {
       try {
-        const r = await listCategories(pickupDate, returnDate);
+        const r = await listCategories(
+          curacaoLocalDateTimeISO(pickupDate, pickupTime),
+          curacaoLocalDateTimeISO(returnDate, returnTime),
+        );
         if (!cancelled) { setOffers(asList(r)); setPartners(r.partners || {}); }
       } catch {
         if (!cancelled) {
@@ -96,7 +99,7 @@ export default function Cars() {
       }
     })();
     return () => { cancelled = true; };
-  }, [pickupDate, returnDate, datesValid]);
+  }, [pickupDate, returnDate, pickupTime, returnTime, datesValid]);
 
   return (
     <Layout>

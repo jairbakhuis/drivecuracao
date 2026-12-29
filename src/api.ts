@@ -356,6 +356,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+/** Pass both moments with their time (see curacaoLocalDateTimeISO) for availability. */
 export function listCategories(
   pickupDate?: string,
   returnDate?: string
