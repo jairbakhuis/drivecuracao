@@ -319,6 +319,21 @@ export interface BookingResult {
   confirmed?: boolean;
 }
 
+/**
+ * The amounts of a sent request exactly as the server answered them, never
+ * worked out again here. Without tax only the total is left.
+ */
+export function bookedPriceLines(result: BookingResult): [label: string, amount: number][] {
+  const { subtotal, tax_amount, total_amount } = result;
+  const { rate, included } = taxOf(result);
+  if (!rate || subtotal == null || tax_amount == null) return [["Total", total_amount]];
+  return [
+    ["Rental and add-ons", subtotal],
+    [included ? `Tax (${rate}%, included)` : `Tax (${rate}%)`, tax_amount],
+    ["Total", total_amount],
+  ];
+}
+
 async function call<T>(body: Record<string, unknown>): Promise<T> {
   // Guard against a hung request leaving the UI stuck on a loading state.
   const controller = new AbortController();

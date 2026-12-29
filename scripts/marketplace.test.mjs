@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  bookedPriceLines,
   bookingExtrasForOffer,
   bookingEstimate,
   createBooking,
@@ -245,6 +246,15 @@ test("only add-ons marked untaxed stay out of the tax", () => {
 test("tax is worked out in the partner currency and converted only for display", () => {
   const { total, currency } = bookingEstimate(xcgCar, [], [], 11, onTop);
   assert.equal(displayPrice(total, currency, "USD"), "$435.39");
+});
+
+test("after sending, the amounts of the server are shown as they came", () => {
+  // Deliberately not the result of the tax rule: nothing may be worked out again.
+  const answer = { subtotal: 700, tax_amount: 1.23, total_amount: 750.5, tax_rate: 9, rates_include_tax: false };
+  assert.deepEqual(bookedPriceLines(answer), [["Rental and add-ons", 700], ["Tax (9%)", 1.23], ["Total", 750.5]]);
+  assert.deepEqual(bookedPriceLines({ ...answer, rates_include_tax: true })[1], ["Tax (9%, included)", 1.23]);
+  assert.deepEqual(bookedPriceLines({ ...answer, tax_amount: 0, tax_rate: 0 }), [["Total", 750.5]]);
+  assert.deepEqual(bookedPriceLines({ total_amount: 750.5 }), [["Total", 750.5]]);
 });
 
 test("createBooking forwards the exact selected partner and tier through a local fetch stub", async () => {

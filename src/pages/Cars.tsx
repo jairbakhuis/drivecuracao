@@ -3,9 +3,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import Layout, { useReveal } from "../components/Layout";
 import CategoryCard from "../components/CategoryCard";
 import BookingModal from "../components/BookingModal";
+import PriceLines from "../components/PriceLines";
 import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
-  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, taxNote, offerTier, displayPrice,
+  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, taxNote, offerTier, displayPrice, formatPrice, bookedPriceLines,
 } from "../api";
 import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
@@ -152,12 +153,14 @@ export default function Cars() {
                   with the rental company and you'll get an email shortly with the full details.
                 </p>
               )}
-              <p className="total">
-                Estimated total <strong>{displayPrice(result.total_amount, sourceCurrency, displayCurrency)}</strong> for{" "}
-                {result.rental_days} day{result.rental_days !== 1 ? "s" : ""} — payment at pickup.
-              </p>
+              <PriceLines
+                lines={bookedPriceLines(result).map(([label, amount]) => [label, formatPrice(amount, sourceCurrency)])}
+                note={`For ${result.rental_days} day${result.rental_days !== 1 ? "s" : ""} — payment at pickup`}
+              />
               {sourceCurrency !== displayCurrency && (
-                <p className="currency-note">Displayed as an estimate in {displayCurrency}; the rental company charges in {sourceCurrency} at pickup.</p>
+                <p className="currency-note">
+                  About {displayPrice(result.total_amount, sourceCurrency, displayCurrency)}; the rental company charges in {sourceCurrency} at pickup.
+                </p>
               )}
               <button className="btn btn-teal" style={{ marginTop: 10 }} onClick={() => setConfirmation(null)}>
                 Browse more cars
