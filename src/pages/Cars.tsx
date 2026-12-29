@@ -153,6 +153,10 @@ export default function Cars() {
                 company still has to confirm it. You'll get an email that we received it, and a second one with all
                 the details once they confirm.
               </p>
+              <p>
+                The rental company has up to 24 hours to confirm. If they don't, your request lapses and you can choose
+                another car. The exact time is in your email.
+              </p>
               <PriceLines
                 lines={bookedPriceLines(result).map(([label, amount]) => [label, formatPrice(amount, sourceCurrency)])}
                 totals={[["Total", formatPrice(result.total_amount, sourceCurrency)]]}
