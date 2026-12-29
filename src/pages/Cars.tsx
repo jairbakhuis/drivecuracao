@@ -11,10 +11,14 @@ import {
 import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
 import { RENTAL_PARTNERS_PATH } from "../partnerNavigation";
+import { rememberRequest, totalsByCurrency, type VisitRequest } from "../visitRequests";
 
 interface Confirmation {
   result: BookingResult;
-  offerCurrency: string;
+  /** Currency of the amounts in the result. */
+  currency: string;
+  /** Every request of this visit, this one included. */
+  requests: readonly VisitRequest[];
 }
 
 export default function Cars() {
@@ -136,8 +140,7 @@ export default function Cars() {
           {confirmation ? (
             <div className="confirm">
               {(() => {
-                const result = confirmation.result;
-                const sourceCurrency = result.currency || confirmation.offerCurrency;
+                const { result, currency: sourceCurrency, requests } = confirmation;
                 return (
                   <>
               <div className="big"><IconCheck size={30} /></div>
@@ -155,12 +158,28 @@ export default function Cars() {
               )}
               <PriceLines
                 lines={bookedPriceLines(result).map(([label, amount]) => [label, formatPrice(amount, sourceCurrency)])}
+                totals={[["Total", formatPrice(result.total_amount, sourceCurrency)]]}
                 note={`For ${result.rental_days} day${result.rental_days !== 1 ? "s" : ""} — payment at pickup`}
               />
               {sourceCurrency !== displayCurrency && (
                 <p className="currency-note">
                   About {displayPrice(result.total_amount, sourceCurrency, displayCurrency)}; the rental company charges in {sourceCurrency} at pickup.
                 </p>
+              )}
+              {requests.length > 1 && (
+                <>
+                  <h3>Your requests this visit</h3>
+                  <PriceLines
+                    lines={requests.map((r) => [
+                      `${r.carName} · ${r.reservationNumber} · ${r.rentalDays} day${r.rentalDays !== 1 ? "s" : ""}`,
+                      formatPrice(r.total, r.currency),
+                    ])}
+                    totals={totalsByCurrency(requests).map(({ currency, total }, _index, all) => [
+                      all.length > 1 ? `Combined total in ${currency}` : "Combined total",
+                      formatPrice(total, currency),
+                    ])}
+                  />
+                </>
               )}
               <button className="btn btn-teal" style={{ marginTop: 10 }} onClick={() => setConfirmation(null)}>
                 Browse more cars
@@ -237,7 +256,19 @@ export default function Cars() {
           returnTime={returnTime}
           rentalDays={rentalDays}
           onClose={() => setSelected(null)}
-          onBooked={(r) => { setConfirmation({ result: r, offerCurrency: selected.offer.currency }); setSelected(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+          onBooked={(result) => {
+            const currency = result.currency || selected.offer.currency;
+            const requests = rememberRequest({
+              reservationNumber: result.reservation_number,
+              carName: selected.offer.name,
+              rentalDays: result.rental_days,
+              total: result.total_amount,
+              currency,
+            });
+            setConfirmation({ result, currency, requests });
+            setSelected(null);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         />
       )}
       </div>

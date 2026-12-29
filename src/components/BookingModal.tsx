@@ -331,14 +331,13 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
           {/* Without tax the summary at the top already says it all. */}
           {tax.rate > 0 && offer.from_price != null && (
             estimate == null
-              ? <PriceLines lines={[["Total", "Estimate unavailable"]]} note="The price of an add-on you chose is on request." />
+              ? <PriceLines totals={[["Total", "Estimate unavailable"]]} note="The price of an add-on you chose is on request." />
               : tax.included
-                ? <PriceLines lines={[["Total", money(estimate.total, estimate.currency)]]} note={`${tax.rate}% tax included`} />
+                ? <PriceLines totals={[["Total", money(estimate.total, estimate.currency)]]} note={`${tax.rate}% tax included`} />
                 : <PriceLines lines={[
                     ["Rental and add-ons", money(estimate.subtotal, estimate.currency)],
                     [`Tax (${tax.rate}%)`, money(estimate.tax, estimate.currency)],
-                    ["Total", money(estimate.total, estimate.currency)],
-                  ]} />
+                  ]} totals={[["Total", money(estimate.total, estimate.currency)]]} />
           )}
 
           {error && <p className="form-error" role="alert">{error}</p>}

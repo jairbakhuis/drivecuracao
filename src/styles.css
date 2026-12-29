@@ -408,6 +408,7 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 
 .confirm .price-lines { margin: 18px 0 14px; }
 .confirm .price-lines p { margin: 6px 0 0; }
+.confirm h3 { font-size: 18px; margin: 22px 0 0; }
 .confirm .currency-note { margin: 0 0 12px; }
 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(6,30,40,0.55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
@@ -457,7 +458,7 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 .price-line dd { margin: 0 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .price-line--total { font-size: 17px; font-weight: 800; }
 .price-line--total dd { font-weight: 800; }
-.price-line + .price-line--total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
+.price-line:not(.price-line--total) + .price-line--total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
 .price-lines p { margin: 0; font-size: 13px; color: var(--muted); text-align: right; }
 .form-section { font-family: var(--display); font-weight: 600; font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
 .form-section .opt { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }

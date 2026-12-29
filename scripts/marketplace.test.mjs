@@ -15,6 +15,7 @@ import {
   ratingFor,
   taxNote,
 } from "../src/api.ts";
+import { rememberRequest, totalsByCurrency } from "../src/visitRequests.ts";
 
 function offer(tenantId, price, extra = {}) {
   return {
@@ -251,10 +252,21 @@ test("tax is worked out in the partner currency and converted only for display",
 test("after sending, the amounts of the server are shown as they came", () => {
   // Deliberately not the result of the tax rule: nothing may be worked out again.
   const answer = { subtotal: 700, tax_amount: 1.23, total_amount: 750.5, tax_rate: 9, rates_include_tax: false };
-  assert.deepEqual(bookedPriceLines(answer), [["Rental and add-ons", 700], ["Tax (9%)", 1.23], ["Total", 750.5]]);
+  assert.deepEqual(bookedPriceLines(answer), [["Rental and add-ons", 700], ["Tax (9%)", 1.23]]);
   assert.deepEqual(bookedPriceLines({ ...answer, rates_include_tax: true })[1], ["Tax (9%, included)", 1.23]);
-  assert.deepEqual(bookedPriceLines({ ...answer, tax_amount: 0, tax_rate: 0 }), [["Total", 750.5]]);
-  assert.deepEqual(bookedPriceLines({ total_amount: 750.5 }), [["Total", 750.5]]);
+  assert.deepEqual(bookedPriceLines({ ...answer, tax_amount: 0, tax_rate: 0 }), []);
+  assert.deepEqual(bookedPriceLines({ total_amount: 750.5 }), []);
+});
+
+test("requests of one visit add up to one total per currency", () => {
+  const request = (reservationNumber, total, currency) =>
+    ({ reservationNumber, carName: "SUV", rentalDays: 11, total, currency });
+  rememberRequest(request("A", 779.35, "XCG"));
+  const two = rememberRequest(request("B", 779.35, "XCG"));
+  assert.equal(two.length, 2);
+  assert.deepEqual(totalsByCurrency(two), [{ currency: "XCG", total: 1558.7 }]);
+  const three = rememberRequest(request("C", 100.1, "USD"));
+  assert.deepEqual(totalsByCurrency(three), [{ currency: "XCG", total: 1558.7 }, { currency: "USD", total: 100.1 }]);
 });
 
 test("createBooking forwards the exact selected partner and tier through a local fetch stub", async () => {

@@ -321,16 +321,15 @@ export interface BookingResult {
 
 /**
  * The amounts of a sent request exactly as the server answered them, never
- * worked out again here. Without tax only the total is left.
+ * worked out again here. No lines when there is no tax: the total says it all.
  */
 export function bookedPriceLines(result: BookingResult): [label: string, amount: number][] {
-  const { subtotal, tax_amount, total_amount } = result;
+  const { subtotal, tax_amount } = result;
   const { rate, included } = taxOf(result);
-  if (!rate || subtotal == null || tax_amount == null) return [["Total", total_amount]];
+  if (!rate || subtotal == null || tax_amount == null) return [];
   return [
     ["Rental and add-ons", subtotal],
     [included ? `Tax (${rate}%, included)` : `Tax (${rate}%)`, tax_amount],
-    ["Total", total_amount],
   ];
 }
 
