@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, formatPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
+import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
 import CategoryImage from "./CategoryImage";
 import { curacaoLocalDateTimeISO } from "../utils";
 
@@ -116,7 +116,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
     setChosenExtras((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
   const money = (amount: number, sourceCurrency = offer.currency) => displayPrice(amount, sourceCurrency, displayCurrency);
-  const estTotal = bookingEstimate(offer, extras, chosenExtras, rentalDays, displayCurrency);
+  const estimate = bookingEstimate(offer, extras, chosenExtras, rentalDays, reqs);
 
   // Defaults are deliberately strict when we don't have the partner's rules yet
   // (license expected), so we never under-collect. The server enforces the rest.
@@ -208,9 +208,9 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
         <p id="booking-dialog-summary" className="modal-sub">
           {pickupDate} {pickupTime} → {returnDate} {returnTime} (Curaçao local time) · {rentalDays} day{rentalDays !== 1 ? "s" : ""}
           {offer.from_price != null && (
-            estTotal == null
+            estimate == null
               ? <> · total estimate unavailable (add-on price on request) · pay at pickup</>
-              : <> · est. <b>{formatPrice(estTotal, displayCurrency)}</b> total · pay at pickup</>
+              : <> · est. <b>{money(estimate.total, estimate.currency)}</b> total · pay at pickup</>
           )}
         </p>
         {displayCurrency !== offer.currency && (

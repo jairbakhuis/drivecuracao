@@ -79,6 +79,8 @@ export interface NotableExtra {
   name: string;
   daily_rate: number | null;
   flat_fee: number | null;
+  /** False = no tax is due on this add-on; anything else counts as taxable. */
+  is_taxable?: boolean | null;
 }
 
 /**
@@ -94,6 +96,10 @@ export interface PartnerReqs {
   deposit_amount: number | null;
   downpayment_enabled: boolean;
   downpayment_amount: number | null;
+  /** Tax percentage of this partner; 0 = none. */
+  tax_rate?: number | null;
+  /** True when the partner's prices already contain the tax. */
+  rates_include_tax?: boolean | null;
   currency: string;
   notable_extras?: NotableExtra[];
   /** Verified average rating (1–5) of this partner, or null when unrated. */
@@ -197,23 +203,52 @@ export function extraCharge(extra: NotableExtra, rentalDays: number): number | n
   return pricing.kind === "flat" ? pricing.amount : pricing.amount * rentalDays;
 }
 
-/** Estimate the selected offer and its extras in one consistent display currency. */
+export type PartnerTax = Pick<PartnerReqs, "tax_rate" | "rates_include_tax">;
+
+/** The partner's own tax percentage and where it sits; rate 0 when there is none. */
+export function taxOf(partner?: PartnerTax | null): { rate: number; included: boolean } {
+  const rate = Number(partner?.tax_rate);
+  return { rate: rate > 0 && Number.isFinite(rate) ? rate : 0, included: partner?.rates_include_tax === true };
+}
+
+const round2 = (amount: number) => Math.round(amount * 100) / 100;
+
+export interface BookingEstimate {
+  /** Rental and add-ons at the partner's own prices. */
+  subtotal: number;
+  /** Tax on top of the subtotal, or the part of it that is tax when prices include it. */
+  tax: number;
+  /** What the renter pays. */
+  total: number;
+  /** The partner's currency; convert for display only. */
+  currency: string;
+}
+
+/**
+ * Estimate the selected offer and its extras in the partner's currency, by the
+ * same tax rule as the server. Null when a selected add-on has no known price.
+ */
 export function bookingEstimate(
   offer: CategoryOffer,
   extras: OfferExtraOption[],
   selectedExtraIds: string[],
   rentalDays: number,
-  displayCurrency: DisplayCurrency
-): number | null {
-  const base = convertPrice((offer.from_price ?? 0) * rentalDays, offer.currency, displayCurrency);
-  let extrasTotal = 0;
+  partner?: PartnerTax | null
+): BookingEstimate | null {
+  let taxable = (offer.from_price ?? 0) * rentalDays;
+  let untaxed = 0;
   for (const option of extras) {
     if (!selectedExtraIds.includes(option.extra.id)) continue;
     const charge = extraCharge(option.extra, rentalDays);
     if (charge == null) return null;
-    extrasTotal += convertPrice(charge, option.currency, displayCurrency);
+    const amount = convertPrice(charge, option.currency, offer.currency);
+    if (option.extra.is_taxable === false) untaxed += amount;
+    else taxable += amount;
   }
-  return base + extrasTotal;
+  const { rate, included } = taxOf(partner);
+  const subtotal = taxable + untaxed;
+  const tax = included ? round2(taxable - taxable / (1 + rate / 100)) : round2((taxable * rate) / 100);
+  return { subtotal, tax, total: included ? subtotal : subtotal + tax, currency: offer.currency };
 }
 
 /** Rating shown on a class card — the booking partner's verified rating. */
@@ -263,7 +298,12 @@ export interface BookingResult {
   ok: boolean;
   reservation_id: string;
   reservation_number: string;
+  /** What the renter pays, tax included. */
   total_amount: number;
+  subtotal?: number;
+  tax_amount?: number;
+  tax_rate?: number;
+  rates_include_tax?: boolean;
   daily_rate: number;
   rental_days: number;
   payment: string;

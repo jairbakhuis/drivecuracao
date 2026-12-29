@@ -167,8 +167,8 @@ test("flat fees take precedence over daily rates and estimates convert each sour
 
   assert.equal(extraCharge(insurance.extra, 5), 50);
   assert.equal(displayPrice(insurance.extra.daily_rate, insurance.currency, "USD"), "$5.59");
-  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "USD").toFixed(2), "152.93");
-  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "XCG").toFixed(2), "273.75");
+  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5).total.toFixed(2), "152.93");
+  assert.equal(displayPrice(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5).total, "USD", "XCG"), "XCG 273.75");
   assert.deepEqual(extraPricing(flat), { kind: "flat", amount: 14 });
   assert.equal(extraCharge(flat, 5), 14);
 });
@@ -181,7 +181,43 @@ test("unknown add-on prices are not treated as free in booking estimates", () =>
   };
   assert.deepEqual(extraPricing(unknown.extra), { kind: "unknown" });
   assert.equal(extraCharge(unknown.extra, 5), null);
-  assert.equal(bookingEstimate(selectedOffer, [unknown], [unknown.extra.id], 5, "USD"), null);
+  assert.equal(bookingEstimate(selectedOffer, [unknown], [unknown.extra.id], 5), null);
+});
+
+const onTop = { tax_rate: 9, rates_include_tax: false };
+const inside = { tax_rate: 9, rates_include_tax: true };
+const noTax = { tax_rate: 0, rates_include_tax: false };
+const xcgCar = offer("tenant", 65, { currency: "XCG" });
+const addOn = (is_taxable) => ({
+  extra: { id: "add-on", name: "Child seat", daily_rate: null, flat_fee: 10, is_taxable },
+  currency: "XCG",
+});
+
+test("tax on top of the price is added to the total", () => {
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, onTop), { subtotal: 715, tax: 64.35, total: 779.35, currency: "XCG" });
+});
+
+test("tax inside the price leaves the total unchanged", () => {
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, inside), { subtotal: 715, tax: 59.04, total: 715, currency: "XCG" });
+});
+
+test("a zero or missing tax rate changes nothing", () => {
+  const plain = { subtotal: 715, tax: 0, total: 715, currency: "XCG" };
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, noTax), plain);
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, { ...noTax, rates_include_tax: true }), plain);
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11), plain);
+});
+
+test("only add-ons marked untaxed stay out of the tax", () => {
+  assert.equal(bookingEstimate(xcgCar, [addOn(false)], ["add-on"], 11, onTop).total.toFixed(2), "789.35");
+  assert.equal(bookingEstimate(xcgCar, [addOn(true)], ["add-on"], 11, onTop).total.toFixed(2), "790.25");
+  assert.equal(bookingEstimate(xcgCar, [addOn(undefined)], ["add-on"], 11, onTop).total.toFixed(2), "790.25");
+  assert.deepEqual(bookingEstimate(xcgCar, [addOn(false)], ["add-on"], 11, inside), { subtotal: 725, tax: 59.04, total: 725, currency: "XCG" });
+});
+
+test("tax is worked out in the partner currency and converted only for display", () => {
+  const { total, currency } = bookingEstimate(xcgCar, [], [], 11, onTop);
+  assert.equal(displayPrice(total, currency, "USD"), "$435.39");
 });
 
 test("createBooking forwards the exact selected partner and tier through a local fetch stub", async () => {
