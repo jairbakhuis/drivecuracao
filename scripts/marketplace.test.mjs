@@ -128,6 +128,23 @@ test("category minimum converts mixed currencies independently of rating ranking
   assert.equal(ratingFor(lowXcg, partners), null);
 });
 
+test("offers are compared with tax included while the shown price stays the partner's own", () => {
+  const withoutTax = offer("on-top", 100);
+  const withTax = offer("inside", 105);
+  const partners = {
+    "on-top": { currency: "USD", tax_rate: 9, rates_include_tax: false },
+    inside: { currency: "USD", tax_rate: 9, rates_include_tax: true },
+  };
+  const [group] = groupOffers([withoutTax, withTax], partners);
+  assert.deepEqual(group.alternatives, [withTax, withoutTax]);
+  assert.equal(group.lowestPriceOffer, withTax);
+  assert.equal(group.lowestPriceOffer.from_price, 105);
+
+  // The same comparison decides the order of the classes.
+  const suv = offer("on-top", 100, { category_name: "SUV", name: "SUV" });
+  assert.deepEqual(groupOffers([suv, withTax], partners).map((item) => item.title), ["Compact", "SUV"]);
+});
+
 test("booking modal preserves non-insurance add-ons while sharing conservative insurance filtering", () => {
   const compact = offer("partner", 50);
   const partners = {

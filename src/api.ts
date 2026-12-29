@@ -412,7 +412,7 @@ export function insuranceOption(
   for (const o of group.alternatives) {
     const extra = insuranceExtrasForOffer(o, partners)[0]?.extra;
     if (!extra) continue;
-    if (!best || normalizedPrice(o) < normalizedPrice(best.offer)) {
+    if (!best || normalizedPrice(o, partners) < normalizedPrice(best.offer, partners)) {
       best = { offer: o, extra };
     }
   }
@@ -437,27 +437,30 @@ export interface CategoryGroup {
   title: string;
   /** Rating-adjusted representative offer; never used to calculate the category minimum. */
   best: CategoryOffer;
-  /** Actual lowest daily rate after converting every offer to USD, regardless of rating rank. */
+  /** Actual lowest daily rate with tax included, in USD, regardless of rating rank. */
   lowestPriceOffer: CategoryOffer | null;
   /** All individual partner/tier offers in the category, best first. */
   alternatives: CategoryOffer[];
 }
 
-const cheapestFirst = (a: CategoryOffer, b: CategoryOffer) =>
-  normalizedPrice(a) - normalizedPrice(b);
+type Partners = Record<string, PartnerReqs>;
 
-function normalizedPrice(offer: CategoryOffer): number {
-  return offer.from_price == null || !Number.isFinite(offer.from_price)
-    ? Infinity
-    : convertPrice(offer.from_price, offer.currency, "USD");
+/**
+ * Day price used only to COMPARE offers: in USD and with tax included, so a
+ * partner that quotes without tax does not look cheaper than it is.
+ */
+function normalizedPrice(offer: CategoryOffer, partners?: Partners): number {
+  if (offer.from_price == null || !Number.isFinite(offer.from_price)) return Infinity;
+  const { rate, included } = taxOf(partners?.[offer.tenant_id]);
+  return convertPrice(offer.from_price, offer.currency, "USD") * (included ? 1 : 1 + rate / 100);
 }
 
 /** Find the real lowest-priced offer independently of rating-adjusted ranking. */
-export function lowestPricedOffer(offers: CategoryOffer[]): CategoryOffer | null {
+export function lowestPricedOffer(offers: CategoryOffer[], partners?: Partners): CategoryOffer | null {
   return offers.reduce<CategoryOffer | null>((lowest, candidate) => {
-    const candidatePrice = normalizedPrice(candidate);
+    const candidatePrice = normalizedPrice(candidate, partners);
     if (!Number.isFinite(candidatePrice)) return lowest;
-    return lowest == null || candidatePrice < normalizedPrice(lowest) ? candidate : lowest;
+    return lowest == null || candidatePrice < normalizedPrice(lowest, partners) ? candidate : lowest;
   }, null);
 }
 
@@ -472,8 +475,8 @@ export function lowestPricedOffer(offers: CategoryOffer[]): CategoryOffer | null
  * boost, and the boost is capped at 6% (a 4.5★ partner competes as if ~5%
  * cheaper). With no reviews yet, the boost is 0 → identical to cheapest-first.
  */
-function rankPrice(o: CategoryOffer, partners?: Record<string, PartnerReqs>): number {
-  const price = normalizedPrice(o);
+function rankPrice(o: CategoryOffer, partners?: Partners): number {
+  const price = normalizedPrice(o, partners);
   if (!partners || !isFinite(price)) return price;
   const p = partners[o.tenant_id];
   if (!p || p.avg_rating == null || !p.review_count || p.review_count < 3) return price;
@@ -504,7 +507,8 @@ export function groupOffers(
   // Blended ranking (price nudged by rating); ties and the no-reviews case fall
   // back to cheapest, then to real price, so ordering stays stable.
   const blendedFirst = (a: CategoryOffer, b: CategoryOffer) =>
-    rankPrice(a, partners) - rankPrice(b, partners) || cheapestFirst(a, b);
+    rankPrice(a, partners) - rankPrice(b, partners)
+    || normalizedPrice(a, partners) - normalizedPrice(b, partners);
 
   const out: CategoryGroup[] = [];
   for (const [key, { classKey, title, members }] of groups) {
@@ -514,7 +518,7 @@ export function groupOffers(
       classKey,
       title,
       best: members[0],
-      lowestPriceOffer: lowestPricedOffer(members),
+      lowestPriceOffer: lowestPricedOffer(members, partners),
       alternatives: members,
     });
   }
@@ -523,7 +527,7 @@ export function groupOffers(
   // together inside each category card.
   const classMin = new Map<string, number>();
   for (const g of out) {
-    const p = g.lowestPriceOffer ? normalizedPrice(g.lowestPriceOffer) : Infinity;
+    const p = g.lowestPriceOffer ? normalizedPrice(g.lowestPriceOffer, partners) : Infinity;
     if (!classMin.has(g.classKey) || p < classMin.get(g.classKey)!) classMin.set(g.classKey, p);
   }
   out.sort((a, b) =>
