@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
+import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate, taxOf } from "../api";
 import CategoryImage from "./CategoryImage";
+import PriceLines from "./PriceLines";
 import { curacaoLocalDateTimeISO } from "../utils";
 
 interface Props {
@@ -117,6 +118,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
 
   const money = (amount: number, sourceCurrency = offer.currency) => displayPrice(amount, sourceCurrency, displayCurrency);
   const estimate = bookingEstimate(offer, extras, chosenExtras, rentalDays, reqs);
+  const tax = taxOf(reqs);
 
   // Defaults are deliberately strict when we don't have the partner's rules yet
   // (license expected), so we never under-collect. The server enforces the rest.
@@ -210,7 +212,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
           {offer.from_price != null && (
             estimate == null
               ? <> · total estimate unavailable (add-on price on request) · pay at pickup</>
-              : <> · est. <b>{money(estimate.total, estimate.currency)}</b> total · pay at pickup</>
+              : <> · est. <b>{money(estimate.total, estimate.currency)}</b> total{tax.rate > 0 && ", tax included"} · pay at pickup</>
           )}
         </p>
         {displayCurrency !== offer.currency && (
@@ -325,6 +327,19 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
             </label>
             <label>Anything we should know?<input value={form.notes} onChange={setText("notes")} placeholder="Child seat, extra driver, etc." /></label>
           </div>
+
+          {/* Without tax the summary at the top already says it all. */}
+          {tax.rate > 0 && offer.from_price != null && (
+            estimate == null
+              ? <PriceLines lines={[["Total", "Estimate unavailable"]]} note="The price of an add-on you chose is on request." />
+              : tax.included
+                ? <PriceLines lines={[["Total", money(estimate.total, estimate.currency)]]} note={`${tax.rate}% tax included`} />
+                : <PriceLines lines={[
+                    ["Rental and add-ons", money(estimate.subtotal, estimate.currency)],
+                    [`Tax (${tax.rate}%)`, money(estimate.tax, estimate.currency)],
+                    ["Total", money(estimate.total, estimate.currency)],
+                  ]} />
+          )}
 
           {error && <p className="form-error" role="alert">{error}</p>}
           <p className="form-privacy-notice">
