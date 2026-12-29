@@ -795,6 +795,9 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
   font-size: 12px;
   line-height: 1.3;
 }
+.cat-price-notes { text-align: right; }
+.cat-price .cat-tax-note { color: var(--ink); font-weight: 700; }
+.cat-offer-tax-note { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
 .cat-book-button {
   width: 100%;
   min-height: 48px;

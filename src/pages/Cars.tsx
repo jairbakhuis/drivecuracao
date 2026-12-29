@@ -5,7 +5,7 @@ import CategoryCard from "../components/CategoryCard";
 import BookingModal from "../components/BookingModal";
 import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
-  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, offerTier, displayPrice,
+  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, taxNote, offerTier, displayPrice,
 } from "../api";
 import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
@@ -207,6 +207,7 @@ export default function Cars() {
                       rating={ratingFor(g.best, partners)}
                       ratingForOffer={(o) => ratingFor(o, partners)}
                       insuranceForOffer={(o) => insuranceExtrasForOffer(o, partners)}
+                      taxNoteForOffer={(o) => taxNote(partners[o.tenant_id])}
                       tier={offerTier(g.best)}
                       onBook={(o, preselectExtraId) => setSelected({
                         offer: o,

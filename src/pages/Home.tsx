@@ -6,7 +6,7 @@ import CategoryImage from "../components/CategoryImage";
 import { SpecsRow, RatingBadge } from "../components/CategoryCard";
 import Marquee from "../components/Marquee";
 import RentalPartners from "../components/RentalPartners";
-import { CategoryOffer, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES, listCategories, groupOffers, ratingFor, carTier, displayPrice } from "../api";
+import { CategoryOffer, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES, listCategories, groupOffers, ratingFor, taxNote, carTier, displayPrice } from "../api";
 import { todayPlus, rentalDaysBetween, isClockTime, FAQS } from "../utils";
 import { IconPin, IconCalendar, IconShield, IconTag, IconChat, IconGlobe, Stars } from "../components/Icons";
 import { handleRepeatedRentalPartnersClick, RENTAL_PARTNERS_HASH, RENTAL_PARTNERS_PATH, scrollToRentalPartners } from "../partnerNavigation";
@@ -185,6 +185,7 @@ export default function Home() {
               {popular ? (
                 popular.map((g) => {
                   const o = g.best;
+                  const priceTaxNote = taxNote(partners[o.tenant_id]);
                   return (
                   <article key={g.key} className="cat-card">
                     <div className="cat-media">
@@ -202,7 +203,7 @@ export default function Home() {
                       {o.description && <p className="cat-desc">{o.description}</p>}
                       <div className="cat-foot">
                         <div className="cat-price">
-                          {o.from_price != null ? <><b>{displayPrice(o.from_price, o.currency, dc)}</b><span>from · no payment today</span></> : <b style={{ fontSize: 16 }}>On request</b>}
+                          {o.from_price != null ? <><b>{displayPrice(o.from_price, o.currency, dc)}</b><span>from{priceTaxNote && ` · ${priceTaxNote}`} · no payment today</span></> : <b style={{ fontSize: 16 }}>On request</b>}
                         </div>
                         <Link className="btn btn-quick" to={`/cars?pickup=${pickupDate}&return=${returnDate}&pickupTime=${pickupTime}&returnTime=${returnTime}`}>Request car</Link>
                       </div>

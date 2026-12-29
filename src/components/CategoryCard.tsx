@@ -93,7 +93,7 @@ function OfferInsuranceDetails({
 }
 
 export default function CategoryCard({
-  offer, offers, lowestPriceOffer, onBook, disabled, title, displayCurrency, rating, ratingForOffer, insuranceForOffer, tier,
+  offer, offers, lowestPriceOffer, onBook, disabled, title, displayCurrency, rating, ratingForOffer, insuranceForOffer, taxNoteForOffer, tier,
 }: {
   offer: CategoryOffer;
   offers?: CategoryOffer[];
@@ -105,6 +105,8 @@ export default function CategoryCard({
   rating?: CardRating | null;
   ratingForOffer?: (o: CategoryOffer) => CardRating | null;
   insuranceForOffer?: (o: CategoryOffer) => OfferInsuranceOption[];
+  /** Tax remark for the day price of an offer; null when there is no tax. */
+  taxNoteForOffer?: (o: CategoryOffer) => string | null;
   tier?: OfferTier | null;
 }) {
   const offerChoices = offers?.length ? offers : [offer];
@@ -116,6 +118,7 @@ export default function CategoryCard({
   const firstTierKey = offerTiers[0]?.key;
   const displayTier = offerTiers.every((choiceTier) => choiceTier?.key === firstTierKey) ? tier : null;
   const hasPrice = priceOffer?.from_price != null;
+  const priceTaxNote = hasPrice ? taxNoteForOffer?.(priceOffer!) : null;
   return (
     <article className="cat-card">
       <div className="cat-media">
@@ -158,7 +161,10 @@ export default function CategoryCard({
                   <span className="cat-price-from">From</span>
                   <b>{displayPrice(priceOffer!.from_price!, priceOffer!.currency, displayCurrency)}<span className="cat-per">/day</span></b>
                 </div>
-                <span className="cat-price-note">No payment today</span>
+                <div className="cat-price-notes">
+                  {priceTaxNote && <span className="cat-price-note cat-tax-note">{priceTaxNote}</span>}
+                  <span className="cat-price-note">No payment today</span>
+                </div>
               </>
             ) : (
               <b style={{ fontSize: 16 }}>On request</b>
@@ -186,6 +192,7 @@ export default function CategoryCard({
                 {offerChoices.map((choice, index) => {
                   const choiceTier = offerTier(choice);
                   const insuranceOptions = insuranceForOffer?.(choice) ?? [];
+                  const choiceTaxNote = taxNoteForOffer?.(choice);
                   return (
                   <div className="cat-offer-option" key={`${choice.tenant_id}-${index}`}>
                     <div className="cat-offer-option-head">
@@ -195,7 +202,9 @@ export default function CategoryCard({
                       </span>
                       <strong className="cat-offer-option-price">
                         {choice.from_price == null ? "Price on request" : (
-                          <>From {displayPrice(choice.from_price, choice.currency, displayCurrency)}<span className="cat-per">/day</span></>
+                          <>From {displayPrice(choice.from_price, choice.currency, displayCurrency)}<span className="cat-per">/day</span>
+                            {choiceTaxNote && <span className="cat-offer-tax-note">{choiceTaxNote}</span>}
+                          </>
                         )}
                       </strong>
                     </div>

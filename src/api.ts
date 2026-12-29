@@ -211,6 +211,13 @@ export function taxOf(partner?: PartnerTax | null): { rate: number; included: bo
   return { rate: rate > 0 && Number.isFinite(rate) ? rate : 0, included: partner?.rates_include_tax === true };
 }
 
+/** Short tax remark next to a day price, or null when the partner charges no tax. */
+export function taxNote(partner?: PartnerTax | null): string | null {
+  const { rate, included } = taxOf(partner);
+  if (!rate) return null;
+  return included ? "incl. tax" : `excl. ${rate}% tax`;
+}
+
 const round2 = (amount: number) => Math.round(amount * 100) / 100;
 
 export interface BookingEstimate {

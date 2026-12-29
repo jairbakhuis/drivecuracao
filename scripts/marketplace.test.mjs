@@ -12,6 +12,7 @@ import {
   luggageLabel,
   offerTier,
   ratingFor,
+  taxNote,
 } from "../src/api.ts";
 
 function offer(tenantId, price, extra = {}) {
@@ -206,6 +207,15 @@ test("a zero or missing tax rate changes nothing", () => {
   assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, noTax), plain);
   assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, { ...noTax, rates_include_tax: true }), plain);
   assert.deepEqual(bookingEstimate(xcgCar, [], [], 11), plain);
+});
+
+test("the day price says where the partner's own tax sits", () => {
+  assert.equal(taxNote(onTop), "excl. 9% tax");
+  assert.equal(taxNote({ tax_rate: 6, rates_include_tax: false }), "excl. 6% tax");
+  assert.equal(taxNote({ tax_rate: 7.5, rates_include_tax: false }), "excl. 7.5% tax");
+  assert.equal(taxNote(inside), "incl. tax");
+  assert.equal(taxNote(noTax), null);
+  assert.equal(taxNote(undefined), null);
 });
 
 test("only add-ons marked untaxed stay out of the tax", () => {
