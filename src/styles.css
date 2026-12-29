@@ -408,6 +408,7 @@ h3, h4 { font-family: var(--display); color: var(--ink); line-height: 1.15; lett
 
 .confirm .price-lines { margin: 18px 0 14px; }
 .confirm .price-lines p { margin: 6px 0 0; }
+@media (max-width: 520px) { .confirm .price-lines { margin-inline: -24px; } }
 .confirm h3 { font-size: 18px; margin: 22px 0 0; }
 .confirm .currency-note { margin: 0 0 12px; }
 
