@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, formatPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate } from "../api";
+import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate, taxOf } from "../api";
 import CategoryImage from "./CategoryImage";
+import PriceLines from "./PriceLines";
 import { curacaoLocalDateTimeISO } from "../utils";
 
 interface Props {
@@ -116,7 +117,8 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
     setChosenExtras((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
   const money = (amount: number, sourceCurrency = offer.currency) => displayPrice(amount, sourceCurrency, displayCurrency);
-  const estTotal = bookingEstimate(offer, extras, chosenExtras, rentalDays, displayCurrency);
+  const estimate = bookingEstimate(offer, extras, chosenExtras, rentalDays, reqs);
+  const tax = taxOf(reqs);
 
   // Defaults are deliberately strict when we don't have the partner's rules yet
   // (license expected), so we never under-collect. The server enforces the rest.
@@ -197,7 +199,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
     <div className="modal-backdrop" onClick={() => !submitting && onClose()}>
       <div ref={modalRef} className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="booking-dialog-title" aria-describedby="booking-dialog-summary">
         <div className="modal-head">
-          <h2 id="booking-dialog-title" tabIndex={-1}>Book a {offer.name}</h2>
+          <h2 id="booking-dialog-title" tabIndex={-1}>Request a {offer.name}</h2>
           <button type="button" className="modal-close" onClick={onClose} disabled={submitting} aria-label="Close booking form">×</button>
         </div>
         {/* The partner's ACTUAL car (preferSrc), so the customer sees the real
@@ -208,9 +210,9 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
         <p id="booking-dialog-summary" className="modal-sub">
           {pickupDate} {pickupTime} → {returnDate} {returnTime} (Curaçao local time) · {rentalDays} day{rentalDays !== 1 ? "s" : ""}
           {offer.from_price != null && (
-            estTotal == null
+            estimate == null
               ? <> · total estimate unavailable (add-on price on request) · pay at pickup</>
-              : <> · est. <b>{formatPrice(estTotal, displayCurrency)}</b> total · pay at pickup</>
+              : <> · est. <b>{money(estimate.total, estimate.currency)}</b> total{tax.rate > 0 && ", tax included"} · pay at pickup</>
           )}
         </p>
         {displayCurrency !== offer.currency && (
@@ -326,13 +328,25 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
             <label>Anything we should know?<input value={form.notes} onChange={setText("notes")} placeholder="Child seat, extra driver, etc." /></label>
           </div>
 
+          {/* Without tax the summary at the top already says it all. */}
+          {tax.rate > 0 && offer.from_price != null && (
+            estimate == null
+              ? <PriceLines totals={[["Total", "Estimate unavailable"]]} note="The price of an add-on you chose is on request." />
+              : tax.included
+                ? <PriceLines totals={[["Total", money(estimate.total, estimate.currency)]]} note={`${tax.rate}% tax included`} />
+                : <PriceLines lines={[
+                    ["Rental and add-ons", money(estimate.subtotal, estimate.currency)],
+                    [`Tax (${tax.rate}%)`, money(estimate.tax, estimate.currency)],
+                  ]} totals={[["Total", money(estimate.total, estimate.currency)]]} />
+          )}
+
           {error && <p className="form-error" role="alert">{error}</p>}
           <p className="form-privacy-notice">
             Your contact and any driver details you provide are sent through our marketplace service to the selected
             rental company to handle your request. Read our <Link to="/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> for details.
           </p>
           <button className="btn btn-coral btn-block" disabled={submitting}>
-            {submitting ? "Sending…" : "Book now — pay at pickup"}
+            {submitting ? "Sending…" : "Send request — pay at pickup"}
           </button>
           <p className="form-fine">
             No payment now. Free cancellation before pickup. The selected local rental company confirms your request

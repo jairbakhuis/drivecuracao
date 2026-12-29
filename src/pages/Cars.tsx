@@ -3,17 +3,22 @@ import { Link, useSearchParams } from "react-router-dom";
 import Layout, { useReveal } from "../components/Layout";
 import CategoryCard from "../components/CategoryCard";
 import BookingModal from "../components/BookingModal";
+import PriceLines from "../components/PriceLines";
 import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
-  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, offerTier, displayPrice,
+  listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, taxNote, offerTier, displayPrice, formatPrice, bookedPriceLines,
 } from "../api";
-import { todayPlus, daysBetween, addCalendarDays, isCalendarDate } from "../utils";
+import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime, curacaoLocalDateTimeISO } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
 import { RENTAL_PARTNERS_PATH } from "../partnerNavigation";
+import { rememberRequest, totalsByCurrency, type VisitRequest } from "../visitRequests";
 
 interface Confirmation {
   result: BookingResult;
-  offerCurrency: string;
+  /** Currency of the amounts in the result. */
+  currency: string;
+  /** Every request of this visit, this one included. */
+  requests: readonly VisitRequest[];
 }
 
 export default function Cars() {
@@ -44,13 +49,18 @@ export default function Cars() {
   // One card per car CLASS (cheapest partner wins) — the storefront is
   // white-label, so the customer picks a class, never a company.
   const groups = useMemo(() => groupOffers(offers || [], partners), [offers, partners]);
-  const rentalDays = useMemo(() => daysBetween(pickupDate, returnDate), [pickupDate, returnDate]);
-  const datesValid = isCalendarDate(pickupDate) && isCalendarDate(returnDate) && pickupDate < returnDate && pickupDate >= todayPlus(0);
+  const rentalDays = useMemo(
+    () => rentalDaysBetween(pickupDate, pickupTime, returnDate, returnTime),
+    [pickupDate, pickupTime, returnDate, returnTime],
+  );
+  const datesValid = isCalendarDate(pickupDate) && isCalendarDate(returnDate) && pickupDate < returnDate && pickupDate >= todayPlus(0)
+    && isClockTime(pickupTime) && isClockTime(returnTime);
 
-  // Keep the return date sane: never before/equal to pickup.
+  // Keep the return date sane: never before/equal to pickup. The shift keeps the
+  // number of calendar days, so equal times are used here on purpose.
   const changePickup = (d: string) => {
     setPickupDate(d);
-    if (d >= returnDate) setReturnDate(addCalendarDays(d, Math.max(1, rentalDays)));
+    if (d >= returnDate) setReturnDate(addCalendarDays(d, rentalDaysBetween(pickupDate, "00:00", returnDate, "00:00")));
   };
 
   // Keep the shareable URL in sync with both dates and Curaçao-local times.
@@ -58,7 +68,7 @@ export default function Cars() {
     setParams({ pickup: pickupDate, return: returnDate, pickupTime, returnTime }, { replace: true });
   }, [pickupDate, returnDate, pickupTime, returnTime, setParams]);
 
-  // Re-fetch availability whenever the dates change (date-aware listing).
+  // Re-fetch availability whenever a date or time changes (date-aware listing).
   // Never substitute an undated listing if the date-aware request fails: that
   // could present unavailable cars as available for the selected dates.
   useEffect(() => {
@@ -77,7 +87,10 @@ export default function Cars() {
     const asList = (r: { categories?: unknown }) => (Array.isArray(r?.categories) ? (r.categories as CategoryOffer[]) : []);
     (async () => {
       try {
-        const r = await listCategories(pickupDate, returnDate);
+        const r = await listCategories(
+          curacaoLocalDateTimeISO(pickupDate, pickupTime),
+          curacaoLocalDateTimeISO(returnDate, returnTime),
+        );
         if (!cancelled) { setOffers(asList(r)); setPartners(r.partners || {}); }
       } catch {
         if (!cancelled) {
@@ -86,7 +99,7 @@ export default function Cars() {
       }
     })();
     return () => { cancelled = true; };
-  }, [pickupDate, returnDate, datesValid]);
+  }, [pickupDate, returnDate, pickupTime, returnTime, datesValid]);
 
   return (
     <Layout>
@@ -117,7 +130,7 @@ export default function Cars() {
               </div>
               <div className="field" style={{ justifyContent: "flex-end" }}>
                 <div className="btn btn-dark" style={{ pointerEvents: "none" }}>
-                  {rentalDays} day{rentalDays !== 1 ? "s" : ""}
+                  {datesValid ? <>{rentalDays} day{rentalDays !== 1 ? "s" : ""}</> : "–"}
                 </div>
               </div>
             </div>
@@ -130,29 +143,40 @@ export default function Cars() {
           {confirmation ? (
             <div className="confirm">
               {(() => {
-                const result = confirmation.result;
-                const sourceCurrency = result.currency || confirmation.offerCurrency;
+                const { result, currency: sourceCurrency, requests } = confirmation;
                 return (
                   <>
               <div className="big"><IconCheck size={30} /></div>
-              <h2>{result.confirmed ? "Your car is booked" : "Request received"}</h2>
-              {result.confirmed ? (
-                <p>
-                  Booking <strong>{result.reservation_number}</strong> is <strong>confirmed</strong>. The rental
-                  company will email you the pickup details and their name shortly.
-                </p>
-              ) : (
-                <p>
-                  Your request <strong>{result.reservation_number}</strong> is in. We're confirming availability
-                  with the rental company and you'll get an email shortly with the full details.
+              <h2>Request received</h2>
+              <p>
+                Your request <strong>{result.reservation_number}</strong> is in, but not confirmed yet. The rental
+                company still has to confirm it. You'll get an email that we received it, and a second one with all
+                the details once they confirm.
+              </p>
+              <PriceLines
+                lines={bookedPriceLines(result).map(([label, amount]) => [label, formatPrice(amount, sourceCurrency)])}
+                totals={[["Total", formatPrice(result.total_amount, sourceCurrency)]]}
+                note={`For ${result.rental_days} day${result.rental_days !== 1 ? "s" : ""} — payment at pickup`}
+              />
+              {sourceCurrency !== displayCurrency && (
+                <p className="currency-note">
+                  About {displayPrice(result.total_amount, sourceCurrency, displayCurrency)}; the rental company charges in {sourceCurrency} at pickup.
                 </p>
               )}
-              <p className="total">
-                Estimated total <strong>{displayPrice(result.total_amount, sourceCurrency, displayCurrency)}</strong> for{" "}
-                {result.rental_days} day{result.rental_days !== 1 ? "s" : ""} — payment at pickup.
-              </p>
-              {sourceCurrency !== displayCurrency && (
-                <p className="currency-note">Displayed as an estimate in {displayCurrency}; the rental company charges in {sourceCurrency} at pickup.</p>
+              {requests.length > 1 && (
+                <>
+                  <h3>Your requests this visit</h3>
+                  <PriceLines
+                    lines={requests.map((r) => [
+                      `${r.carName} · ${r.reservationNumber} · ${r.rentalDays} day${r.rentalDays !== 1 ? "s" : ""}`,
+                      formatPrice(r.total, r.currency),
+                    ])}
+                    totals={totalsByCurrency(requests).map(({ currency, total }, _index, all) => [
+                      all.length > 1 ? `Combined total in ${currency}` : "Combined total",
+                      formatPrice(total, currency),
+                    ])}
+                  />
+                </>
               )}
               <button className="btn btn-teal" style={{ marginTop: 10 }} onClick={() => setConfirmation(null)}>
                 Browse more cars
@@ -176,7 +200,7 @@ export default function Cars() {
               </div>
 
               {loadError && <p className="state-msg card" role="alert">{loadError}</p>}
-              {!datesValid && <p className="state-msg card" role="alert">Choose a valid future pick-up date and a return date after pick-up.</p>}
+              {!datesValid && <p className="state-msg card" role="alert">Choose a valid future pick-up date and time, and a return date after pick-up.</p>}
               {!loadError && datesValid && offers === null && <p className="state-msg">Checking availability…</p>}
               {!loadError && datesValid && offers !== null && groups.length === 0 && (
                 <div className="state-msg card no-cars-state">
@@ -202,6 +226,7 @@ export default function Cars() {
                       rating={ratingFor(g.best, partners)}
                       ratingForOffer={(o) => ratingFor(o, partners)}
                       insuranceForOffer={(o) => insuranceExtrasForOffer(o, partners)}
+                      taxNoteForOffer={(o) => taxNote(partners[o.tenant_id])}
                       tier={offerTier(g.best)}
                       onBook={(o, preselectExtraId) => setSelected({
                         offer: o,
@@ -228,7 +253,19 @@ export default function Cars() {
           returnTime={returnTime}
           rentalDays={rentalDays}
           onClose={() => setSelected(null)}
-          onBooked={(r) => { setConfirmation({ result: r, offerCurrency: selected.offer.currency }); setSelected(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+          onBooked={(result) => {
+            const currency = result.currency || selected.offer.currency;
+            const requests = rememberRequest({
+              reservationNumber: result.reservation_number,
+              carName: selected.offer.name,
+              rentalDays: result.rental_days,
+              total: result.total_amount,
+              currency,
+            });
+            setConfirmation({ result, currency, requests });
+            setSelected(null);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
         />
       )}
       </div>

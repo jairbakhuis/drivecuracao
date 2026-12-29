@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, todayPlus } from "../src/utils.ts";
+import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, isClockTime, rentalDaysBetween, todayPlus } from "../src/utils.ts";
 import {
   buildSafePageLocation,
   getConsentStorageKey,
@@ -57,6 +57,21 @@ test("Curaçao pickup wall time serializes with the correct UTC-04:00 offset", (
   assert.equal(new Date(value).toISOString(), "2026-10-26T14:00:00.000Z");
   assert.throws(() => curacaoLocalDateTimeISO("2026-02-31", "10:00"), RangeError);
   assert.throws(() => curacaoLocalDateTimeISO("2026-10-26", "25:00"), RangeError);
+});
+
+test("rental days count started 24-hour periods like the server, with a minimum of one", () => {
+  const days = (pickupTime, returnTime, returnDate = "2027-02-06") =>
+    rentalDaysBetween("2027-02-01", pickupTime, returnDate, returnTime);
+  assert.equal(days("10:00", "10:00"), 5);
+  assert.equal(days("10:00", "18:00"), 6);
+  assert.equal(days("18:00", "10:00"), 5);
+  assert.equal(days("10:00", "10:01"), 6);
+  assert.equal(days("18:00", "10:00", "2027-02-02"), 1);
+  assert.equal(days("10:00", ""), 1);
+  assert.equal(rentalDaysBetween("", "10:00", "2027-02-06", "10:00"), 1);
+  assert.equal(isClockTime("23:59"), true);
+  assert.equal(isClockTime("24:00"), false);
+  assert.equal(isClockTime(""), false);
 });
 
 test("display currencies use XCG for the Caribbean guilder and format it unambiguously", () => {
@@ -187,14 +202,17 @@ test("live marketplace category requests keep the existing API contract", async 
   };
 
   try {
-    const result = await listCategories("2026-12-20", "2026-12-25");
+    const result = await listCategories(
+      curacaoLocalDateTimeISO("2026-12-20", "10:00"),
+      curacaoLocalDateTimeISO("2026-12-25", "18:00"),
+    );
     assert.deepEqual(result, { categories: [], partners: {} });
     assert.equal(request.url, "https://lppyxeoskelndowurxay.supabase.co/functions/v1/marketplace-api");
     assert.equal(request.method, "POST");
     assert.deepEqual(request.body, {
       action: "list_categories",
-      pickup_date: "2026-12-20",
-      return_date: "2026-12-25",
+      pickup_date: "2026-12-20T10:00:00-04:00",
+      return_date: "2026-12-25T18:00:00-04:00",
     });
   } finally {
     globalThis.fetch = originalFetch;

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  bookedPriceLines,
   bookingExtrasForOffer,
   bookingEstimate,
   createBooking,
@@ -12,7 +13,9 @@ import {
   luggageLabel,
   offerTier,
   ratingFor,
+  taxNote,
 } from "../src/api.ts";
+import { rememberRequest, totalsByCurrency } from "../src/visitRequests.ts";
 
 function offer(tenantId, price, extra = {}) {
   return {
@@ -127,6 +130,23 @@ test("category minimum converts mixed currencies independently of rating ranking
   assert.equal(ratingFor(lowXcg, partners), null);
 });
 
+test("offers are compared with tax included while the shown price stays the partner's own", () => {
+  const withoutTax = offer("on-top", 100);
+  const withTax = offer("inside", 105);
+  const partners = {
+    "on-top": { currency: "USD", tax_rate: 9, rates_include_tax: false },
+    inside: { currency: "USD", tax_rate: 9, rates_include_tax: true },
+  };
+  const [group] = groupOffers([withoutTax, withTax], partners);
+  assert.deepEqual(group.alternatives, [withTax, withoutTax]);
+  assert.equal(group.lowestPriceOffer, withTax);
+  assert.equal(group.lowestPriceOffer.from_price, 105);
+
+  // The same comparison decides the order of the classes.
+  const suv = offer("on-top", 100, { category_name: "SUV", name: "SUV" });
+  assert.deepEqual(groupOffers([suv, withTax], partners).map((item) => item.title), ["Compact", "SUV"]);
+});
+
 test("booking modal preserves non-insurance add-ons while sharing conservative insurance filtering", () => {
   const compact = offer("partner", 50);
   const partners = {
@@ -167,8 +187,8 @@ test("flat fees take precedence over daily rates and estimates convert each sour
 
   assert.equal(extraCharge(insurance.extra, 5), 50);
   assert.equal(displayPrice(insurance.extra.daily_rate, insurance.currency, "USD"), "$5.59");
-  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "USD").toFixed(2), "152.93");
-  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5, "XCG").toFixed(2), "273.75");
+  assert.equal(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5).total.toFixed(2), "152.93");
+  assert.equal(displayPrice(bookingEstimate(selectedOffer, [insurance], [insurance.extra.id], 5).total, "USD", "XCG"), "XCG 273.75");
   assert.deepEqual(extraPricing(flat), { kind: "flat", amount: 14 });
   assert.equal(extraCharge(flat, 5), 14);
 });
@@ -181,7 +201,72 @@ test("unknown add-on prices are not treated as free in booking estimates", () =>
   };
   assert.deepEqual(extraPricing(unknown.extra), { kind: "unknown" });
   assert.equal(extraCharge(unknown.extra, 5), null);
-  assert.equal(bookingEstimate(selectedOffer, [unknown], [unknown.extra.id], 5, "USD"), null);
+  assert.equal(bookingEstimate(selectedOffer, [unknown], [unknown.extra.id], 5), null);
+});
+
+const onTop = { tax_rate: 9, rates_include_tax: false };
+const inside = { tax_rate: 9, rates_include_tax: true };
+const noTax = { tax_rate: 0, rates_include_tax: false };
+const xcgCar = offer("tenant", 65, { currency: "XCG" });
+const addOn = (is_taxable) => ({
+  extra: { id: "add-on", name: "Child seat", daily_rate: null, flat_fee: 10, is_taxable },
+  currency: "XCG",
+});
+
+test("tax on top of the price is added to the total", () => {
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, onTop), { subtotal: 715, tax: 64.35, total: 779.35, currency: "XCG" });
+});
+
+test("tax inside the price leaves the total unchanged", () => {
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, inside), { subtotal: 715, tax: 59.04, total: 715, currency: "XCG" });
+});
+
+test("a zero or missing tax rate changes nothing", () => {
+  const plain = { subtotal: 715, tax: 0, total: 715, currency: "XCG" };
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, noTax), plain);
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11, { ...noTax, rates_include_tax: true }), plain);
+  assert.deepEqual(bookingEstimate(xcgCar, [], [], 11), plain);
+});
+
+test("the day price says where the partner's own tax sits", () => {
+  assert.equal(taxNote(onTop), "excl. 9% tax");
+  assert.equal(taxNote({ tax_rate: 6, rates_include_tax: false }), "excl. 6% tax");
+  assert.equal(taxNote({ tax_rate: 7.5, rates_include_tax: false }), "excl. 7.5% tax");
+  assert.equal(taxNote(inside), "incl. tax");
+  assert.equal(taxNote(noTax), null);
+  assert.equal(taxNote(undefined), null);
+});
+
+test("only add-ons marked untaxed stay out of the tax", () => {
+  assert.equal(bookingEstimate(xcgCar, [addOn(false)], ["add-on"], 11, onTop).total.toFixed(2), "789.35");
+  assert.equal(bookingEstimate(xcgCar, [addOn(true)], ["add-on"], 11, onTop).total.toFixed(2), "790.25");
+  assert.equal(bookingEstimate(xcgCar, [addOn(undefined)], ["add-on"], 11, onTop).total.toFixed(2), "790.25");
+  assert.deepEqual(bookingEstimate(xcgCar, [addOn(false)], ["add-on"], 11, inside), { subtotal: 725, tax: 59.04, total: 725, currency: "XCG" });
+});
+
+test("tax is worked out in the partner currency and converted only for display", () => {
+  const { total, currency } = bookingEstimate(xcgCar, [], [], 11, onTop);
+  assert.equal(displayPrice(total, currency, "USD"), "$435.39");
+});
+
+test("after sending, the amounts of the server are shown as they came", () => {
+  // Deliberately not the result of the tax rule: nothing may be worked out again.
+  const answer = { subtotal: 700, tax_amount: 1.23, total_amount: 750.5, tax_rate: 9, rates_include_tax: false };
+  assert.deepEqual(bookedPriceLines(answer), [["Rental and add-ons", 700], ["Tax (9%)", 1.23]]);
+  assert.deepEqual(bookedPriceLines({ ...answer, rates_include_tax: true })[1], ["Tax (9%, included)", 1.23]);
+  assert.deepEqual(bookedPriceLines({ ...answer, tax_amount: 0, tax_rate: 0 }), []);
+  assert.deepEqual(bookedPriceLines({ total_amount: 750.5 }), []);
+});
+
+test("requests of one visit add up to one total per currency", () => {
+  const request = (reservationNumber, total, currency) =>
+    ({ reservationNumber, carName: "SUV", rentalDays: 11, total, currency });
+  rememberRequest(request("A", 779.35, "XCG"));
+  const two = rememberRequest(request("B", 779.35, "XCG"));
+  assert.equal(two.length, 2);
+  assert.deepEqual(totalsByCurrency(two), [{ currency: "XCG", total: 1558.7 }]);
+  const three = rememberRequest(request("C", 100.1, "USD"));
+  assert.deepEqual(totalsByCurrency(three), [{ currency: "XCG", total: 1558.7 }, { currency: "USD", total: 100.1 }]);
 });
 
 test("createBooking forwards the exact selected partner and tier through a local fetch stub", async () => {

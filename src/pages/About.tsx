@@ -21,7 +21,7 @@ export default function About() {
           </p>
           <p>
             We thought there should be a better way — one place where you can see cars from trusted local
-            companies, compare them honestly, and book in a minute. No prepayment. No hidden booking fees.
+            companies, compare them honestly, and send a request in a minute. No prepayment. No hidden booking fees.
             No faceless international call center. Just island cars, island prices, and island hospitality.
           </p>
 
