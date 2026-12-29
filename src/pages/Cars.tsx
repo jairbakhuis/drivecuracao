@@ -144,18 +144,12 @@ export default function Cars() {
                 return (
                   <>
               <div className="big"><IconCheck size={30} /></div>
-              <h2>{result.confirmed ? "Your car is booked" : "Request received"}</h2>
-              {result.confirmed ? (
-                <p>
-                  Booking <strong>{result.reservation_number}</strong> is <strong>confirmed</strong>. The rental
-                  company will email you the pickup details and their name shortly.
-                </p>
-              ) : (
-                <p>
-                  Your request <strong>{result.reservation_number}</strong> is in. We're confirming availability
-                  with the rental company and you'll get an email shortly with the full details.
-                </p>
-              )}
+              <h2>Request received</h2>
+              <p>
+                Your request <strong>{result.reservation_number}</strong> is in, but not confirmed yet. The rental
+                company still has to confirm it. You'll get an email that we received it, and a second one with all
+                the details once they confirm.
+              </p>
               <PriceLines
                 lines={bookedPriceLines(result).map(([label, amount]) => [label, formatPrice(amount, sourceCurrency)])}
                 totals={[["Total", formatPrice(result.total_amount, sourceCurrency)]]}

@@ -316,6 +316,7 @@ export interface BookingResult {
   payment: string;
   /** Currency returned with the total, when the API includes it. */
   currency?: string;
+  /** Always false: the rental company still has to confirm. */
   confirmed?: boolean;
 }
 

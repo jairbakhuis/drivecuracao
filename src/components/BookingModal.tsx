@@ -199,7 +199,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
     <div className="modal-backdrop" onClick={() => !submitting && onClose()}>
       <div ref={modalRef} className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="booking-dialog-title" aria-describedby="booking-dialog-summary">
         <div className="modal-head">
-          <h2 id="booking-dialog-title" tabIndex={-1}>Book a {offer.name}</h2>
+          <h2 id="booking-dialog-title" tabIndex={-1}>Request a {offer.name}</h2>
           <button type="button" className="modal-close" onClick={onClose} disabled={submitting} aria-label="Close booking form">×</button>
         </div>
         {/* The partner's ACTUAL car (preferSrc), so the customer sees the real
@@ -346,7 +346,7 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
             rental company to handle your request. Read our <Link to="/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</Link> for details.
           </p>
           <button className="btn btn-coral btn-block" disabled={submitting}>
-            {submitting ? "Sending…" : "Book now — pay at pickup"}
+            {submitting ? "Sending…" : "Send request — pay at pickup"}
           </button>
           <p className="form-fine">
             No payment now. Free cancellation before pickup. The selected local rental company confirms your request
