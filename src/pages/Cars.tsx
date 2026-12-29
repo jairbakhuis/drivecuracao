@@ -7,7 +7,7 @@ import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
   listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, offerTier, displayPrice,
 } from "../api";
-import { todayPlus, daysBetween, addCalendarDays, isCalendarDate } from "../utils";
+import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
 import { RENTAL_PARTNERS_PATH } from "../partnerNavigation";
 
@@ -44,13 +44,18 @@ export default function Cars() {
   // One card per car CLASS (cheapest partner wins) — the storefront is
   // white-label, so the customer picks a class, never a company.
   const groups = useMemo(() => groupOffers(offers || [], partners), [offers, partners]);
-  const rentalDays = useMemo(() => daysBetween(pickupDate, returnDate), [pickupDate, returnDate]);
-  const datesValid = isCalendarDate(pickupDate) && isCalendarDate(returnDate) && pickupDate < returnDate && pickupDate >= todayPlus(0);
+  const rentalDays = useMemo(
+    () => rentalDaysBetween(pickupDate, pickupTime, returnDate, returnTime),
+    [pickupDate, pickupTime, returnDate, returnTime],
+  );
+  const datesValid = isCalendarDate(pickupDate) && isCalendarDate(returnDate) && pickupDate < returnDate && pickupDate >= todayPlus(0)
+    && isClockTime(pickupTime) && isClockTime(returnTime);
 
-  // Keep the return date sane: never before/equal to pickup.
+  // Keep the return date sane: never before/equal to pickup. The shift keeps the
+  // number of calendar days, so equal times are used here on purpose.
   const changePickup = (d: string) => {
     setPickupDate(d);
-    if (d >= returnDate) setReturnDate(addCalendarDays(d, Math.max(1, rentalDays)));
+    if (d >= returnDate) setReturnDate(addCalendarDays(d, rentalDaysBetween(pickupDate, "00:00", returnDate, "00:00")));
   };
 
   // Keep the shareable URL in sync with both dates and Curaçao-local times.
@@ -117,7 +122,7 @@ export default function Cars() {
               </div>
               <div className="field" style={{ justifyContent: "flex-end" }}>
                 <div className="btn btn-dark" style={{ pointerEvents: "none" }}>
-                  {rentalDays} day{rentalDays !== 1 ? "s" : ""}
+                  {datesValid ? <>{rentalDays} day{rentalDays !== 1 ? "s" : ""}</> : "–"}
                 </div>
               </div>
             </div>
@@ -176,7 +181,7 @@ export default function Cars() {
               </div>
 
               {loadError && <p className="state-msg card" role="alert">{loadError}</p>}
-              {!datesValid && <p className="state-msg card" role="alert">Choose a valid future pick-up date and a return date after pick-up.</p>}
+              {!datesValid && <p className="state-msg card" role="alert">Choose a valid future pick-up date and time, and a return date after pick-up.</p>}
               {!loadError && datesValid && offers === null && <p className="state-msg">Checking availability…</p>}
               {!loadError && datesValid && offers !== null && groups.length === 0 && (
                 <div className="state-msg card no-cars-state">

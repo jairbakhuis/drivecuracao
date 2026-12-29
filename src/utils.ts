@@ -39,8 +39,17 @@ export function curacaoLocalDateTimeISO(date: string, time: string): string {
   return `${date}T${time}:00-04:00`;
 }
 
-export function daysBetween(start: string, end: string): number {
-  const ms = new Date(end).getTime() - new Date(start).getTime();
+export function isClockTime(value: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+/**
+ * Chargeable rental days, by the same rule as the server: every started 24-hour
+ * period counts, with a minimum of 1. Incomplete input also gives that minimum.
+ */
+export function rentalDaysBetween(pickupDate: string, pickupTime: string, returnDate: string, returnTime: string): number {
+  if (!isCalendarDate(pickupDate) || !isCalendarDate(returnDate) || !isClockTime(pickupTime) || !isClockTime(returnTime)) return 1;
+  const ms = Date.parse(curacaoLocalDateTimeISO(returnDate, returnTime)) - Date.parse(curacaoLocalDateTimeISO(pickupDate, pickupTime));
   return Math.max(1, Math.ceil(ms / 86_400_000));
 }
 

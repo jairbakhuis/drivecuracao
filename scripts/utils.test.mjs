@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, todayPlus } from "../src/utils.ts";
+import { addCalendarDays, curacaoLocalDateTimeISO, isCalendarDate, isClockTime, rentalDaysBetween, todayPlus } from "../src/utils.ts";
 import {
   buildSafePageLocation,
   getConsentStorageKey,
@@ -57,6 +57,21 @@ test("Curaçao pickup wall time serializes with the correct UTC-04:00 offset", (
   assert.equal(new Date(value).toISOString(), "2026-10-26T14:00:00.000Z");
   assert.throws(() => curacaoLocalDateTimeISO("2026-02-31", "10:00"), RangeError);
   assert.throws(() => curacaoLocalDateTimeISO("2026-10-26", "25:00"), RangeError);
+});
+
+test("rental days count started 24-hour periods like the server, with a minimum of one", () => {
+  const days = (pickupTime, returnTime, returnDate = "2027-02-06") =>
+    rentalDaysBetween("2027-02-01", pickupTime, returnDate, returnTime);
+  assert.equal(days("10:00", "10:00"), 5);
+  assert.equal(days("10:00", "18:00"), 6);
+  assert.equal(days("18:00", "10:00"), 5);
+  assert.equal(days("10:00", "10:01"), 6);
+  assert.equal(days("18:00", "10:00", "2027-02-02"), 1);
+  assert.equal(days("10:00", ""), 1);
+  assert.equal(rentalDaysBetween("", "10:00", "2027-02-06", "10:00"), 1);
+  assert.equal(isClockTime("23:59"), true);
+  assert.equal(isClockTime("24:00"), false);
+  assert.equal(isClockTime(""), false);
 });
 
 test("display currencies use XCG for the Caribbean guilder and format it unambiguously", () => {
