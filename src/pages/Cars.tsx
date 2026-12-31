@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useReducer, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Layout, { useReveal } from "../components/Layout";
 import CategoryCard from "../components/CategoryCard";
 import BookingModal from "../components/BookingModal";
+import PickupTimeField from "../components/PickupTimeField";
 import PriceLines from "../components/PriceLines";
 import {
   CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES,
   listCategories, groupOffers, insuranceExtrasForOffer, ratingFor, taxNote, offerTier, displayPrice, formatPrice, bookedPriceLines,
 } from "../api";
-import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime, curacaoLocalDateTimeISO } from "../utils";
+import { todayPlus, rentalDaysBetween, addCalendarDays, isCalendarDate, isClockTime, isPickupPast, defaultPickupTime, curacaoLocalDateTimeISO } from "../utils";
 import { IconCalendar, IconCheck } from "../components/Icons";
 import { RENTAL_PARTNERS_PATH } from "../partnerNavigation";
 import { rememberRequest, totalsByCurrency, type VisitRequest } from "../visitRequests";
@@ -23,9 +24,13 @@ interface Confirmation {
 
 export default function Cars() {
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation();
   const [pickupDate, setPickupDate] = useState(params.get("pickup") || todayPlus(3));
   const [returnDate, setReturnDate] = useState(params.get("return") || todayPlus(8));
-  const [pickupTime, setPickupTime] = useState(params.get("pickupTime") || "10:00");
+  const [pickupTime, setPickupTime] = useState(() => params.get("pickupTime") || defaultPickupTime(pickupDate));
+  // A time the visitor typed is never replaced by a proposal. A time in a link
+  // counts as typed, unless our own search says it was only the default.
+  const [pickupTimeTyped, setPickupTimeTyped] = useState(() => Boolean(params.get("pickupTime")) && state?.pickupTimeTyped !== false);
   const [returnTime, setReturnTime] = useState(params.get("returnTime") || "10:00");
   const [offers, setOffers] = useState<CategoryOffer[] | null>(null);
   const [partners, setPartners] = useState<Record<string, PartnerReqs>>({});
@@ -53,20 +58,39 @@ export default function Cars() {
     () => rentalDaysBetween(pickupDate, pickupTime, returnDate, returnTime),
     [pickupDate, pickupTime, returnDate, returnTime],
   );
-  const datesValid = isCalendarDate(pickupDate) && isCalendarDate(returnDate) && pickupDate < returnDate && pickupDate >= todayPlus(0)
+  const pickupPast = isPickupPast(pickupDate, pickupTime);
+  const datesValid = !pickupPast && isCalendarDate(pickupDate) && isCalendarDate(returnDate) && pickupDate < returnDate && pickupDate >= todayPlus(0)
     && isClockTime(pickupTime) && isClockTime(returnTime);
 
   // Keep the return date sane: never before/equal to pickup. The shift keeps the
   // number of calendar days, so equal times are used here on purpose.
   const changePickup = (d: string) => {
     setPickupDate(d);
+    if (!pickupTimeTyped) setPickupTime(defaultPickupTime(d));
     if (d >= returnDate) setReturnDate(addCalendarDays(d, rentalDaysBetween(pickupDate, "00:00", returnDate, "00:00")));
+  };
+
+  const changePickupTime = (time: string) => {
+    setPickupTime(time);
+    setPickupTimeTyped(true);
+  };
+
+  // The page can stay open until the pick-up is over. Then show why instead of
+  // opening the request form.
+  const [, checkAgain] = useReducer((count: number) => count + 1, 0);
+  const openBooking = (offer: CategoryOffer, preselectExtraId?: string) => {
+    if (isPickupPast(pickupDate, pickupTime)) {
+      checkAgain();
+      document.getElementById("cars-pickup-time")?.focus();
+      return;
+    }
+    setSelected({ offer, ...(preselectExtraId ? { preselectExtraId } : {}) });
   };
 
   // Keep the shareable URL in sync with both dates and Curaçao-local times.
   useEffect(() => {
-    setParams({ pickup: pickupDate, return: returnDate, pickupTime, returnTime }, { replace: true });
-  }, [pickupDate, returnDate, pickupTime, returnTime, setParams]);
+    setParams({ pickup: pickupDate, return: returnDate, pickupTime, returnTime }, { replace: true, state: { pickupTimeTyped } });
+  }, [pickupDate, returnDate, pickupTime, returnTime, pickupTimeTyped, setParams]);
 
   // Re-fetch availability whenever a date or time changes (date-aware listing).
   // Never substitute an undated listing if the date-aware request fails: that
@@ -116,10 +140,7 @@ export default function Cars() {
                 <label htmlFor="cars-pickup-date"><IconCalendar size={14} /> Pick-up date</label>
                 <input id="cars-pickup-date" type="date" value={pickupDate} min={todayPlus(0)} onChange={(e) => changePickup(e.target.value)} />
               </div>
-              <div className="field">
-                <label htmlFor="cars-pickup-time">Pick-up time (Curaçao local time)</label>
-                <input id="cars-pickup-time" type="time" value={pickupTime} onChange={(e) => setPickupTime(e.target.value)} />
-              </div>
+              <PickupTimeField id="cars-pickup-time" date={pickupDate} time={pickupTime} onChange={changePickupTime} />
               <div className="field">
                 <label htmlFor="cars-return-date"><IconCalendar size={14} /> Return date</label>
                 <input id="cars-return-date" type="date" value={returnDate} min={isCalendarDate(pickupDate) ? addCalendarDays(pickupDate, 1) : todayPlus(1)} onChange={(e) => setReturnDate(e.target.value)} />
@@ -200,7 +221,8 @@ export default function Cars() {
               </div>
 
               {loadError && <p className="state-msg card" role="alert">{loadError}</p>}
-              {!datesValid && <p className="state-msg card" role="alert">Choose a valid future pick-up date and time, and a return date after pick-up.</p>}
+              {/* The time field already announces a pick-up that is over. */}
+              {!datesValid && <p className="state-msg card" role={pickupPast ? undefined : "alert"}>Choose a valid future pick-up date and time, and a return date after pick-up.</p>}
               {!loadError && datesValid && offers === null && <p className="state-msg">Checking availability…</p>}
               {!loadError && datesValid && offers !== null && groups.length === 0 && (
                 <div className="state-msg card no-cars-state">
@@ -228,10 +250,7 @@ export default function Cars() {
                       insuranceForOffer={(o) => insuranceExtrasForOffer(o, partners)}
                       taxNoteForOffer={(o) => taxNote(partners[o.tenant_id])}
                       tier={offerTier(g.best)}
-                      onBook={(o, preselectExtraId) => setSelected({
-                        offer: o,
-                        ...(preselectExtraId ? { preselectExtraId } : {}),
-                      })}
+                      onBook={openBooking}
                     />
                   );
                 })}

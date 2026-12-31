@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CategoryOffer, BookingResult, PartnerReqs, DisplayCurrency, createBooking, displayPrice, offerTier, bookingExtrasForOffer, extraCharge, extraPricing, bookingEstimate, taxOf } from "../api";
 import CategoryImage from "./CategoryImage";
 import PriceLines from "./PriceLines";
-import { curacaoLocalDateTimeISO } from "../utils";
+import { PICKUP_PAST_MESSAGE, curacaoLocalDateTimeISO, isPickupPast } from "../utils";
 
 interface Props {
   offer: CategoryOffer;
@@ -133,6 +133,12 @@ export default function BookingModal({ offer, reqs, preselectExtraId, displayCur
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    // The page can stay open until the pick-up is over, so look again now.
+    if (isPickupPast(pickupDate, pickupTime)) {
+      setError(PICKUP_PAST_MESSAGE);
+      return;
+    }
 
     // Client-side pre-checks with clear messages (the server re-checks all of
     // these — this is just to fail fast and kindly).
