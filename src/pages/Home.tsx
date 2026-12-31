@@ -4,10 +4,11 @@ import Layout, { useReveal, WHATSAPP } from "../components/Layout";
 import { CarIllustration } from "../components/Brand";
 import CategoryImage from "../components/CategoryImage";
 import { SpecsRow, RatingBadge } from "../components/CategoryCard";
+import PickupTimeField from "../components/PickupTimeField";
 import Marquee from "../components/Marquee";
 import RentalPartners from "../components/RentalPartners";
 import { CategoryOffer, PartnerReqs, DisplayCurrency, DISPLAY_CURRENCIES, listCategories, groupOffers, ratingFor, taxNote, carTier, displayPrice } from "../api";
-import { todayPlus, rentalDaysBetween, isClockTime, FAQS } from "../utils";
+import { todayPlus, rentalDaysBetween, isClockTime, isPickupPast, defaultPickupTime, FAQS } from "../utils";
 import { IconPin, IconCalendar, IconShield, IconTag, IconChat, IconGlobe, Stars } from "../components/Icons";
 import { handleRepeatedRentalPartnersClick, RENTAL_PARTNERS_HASH, RENTAL_PARTNERS_PATH, scrollToRentalPartners } from "../partnerNavigation";
 
@@ -27,7 +28,9 @@ export default function Home() {
   const reveal = useReveal();
   const [pickupDate, setPickupDate] = useState(todayPlus(3));
   const [returnDate, setReturnDate] = useState(todayPlus(8));
-  const [pickupTime, setPickupTime] = useState("10:00");
+  const [pickupTime, setPickupTime] = useState(() => defaultPickupTime(pickupDate));
+  // A time the visitor typed is never replaced by a proposal.
+  const [pickupTimeTyped, setPickupTimeTyped] = useState(false);
   const [returnTime, setReturnTime] = useState("10:00");
   const [offers, setOffers] = useState<CategoryOffer[] | null>(null);
   const [partners, setPartners] = useState<Record<string, PartnerReqs>>({});
@@ -41,7 +44,17 @@ export default function Home() {
     return "USD";
   })();
   const rentalDays = rentalDaysBetween(pickupDate, pickupTime, returnDate, returnTime);
-  const datesValid = pickupDate < returnDate && isClockTime(pickupTime) && isClockTime(returnTime);
+  const datesValid = pickupDate < returnDate && isClockTime(pickupTime) && isClockTime(returnTime)
+    && !isPickupPast(pickupDate, pickupTime);
+
+  const changePickupDate = (date: string) => {
+    setPickupDate(date);
+    if (!pickupTimeTyped) setPickupTime(defaultPickupTime(date));
+  };
+  const changePickupTime = (time: string) => {
+    setPickupTime(time);
+    setPickupTimeTyped(true);
+  };
 
   useEffect(() => {
     listCategories()
@@ -59,7 +72,7 @@ export default function Home() {
     return () => window.cancelAnimationFrame(frame);
   }, [hash, offers]);
 
-  const search = () => nav(`/cars?pickup=${pickupDate}&return=${returnDate}&pickupTime=${pickupTime}&returnTime=${returnTime}`);
+  const search = () => nav(`/cars?pickup=${pickupDate}&return=${returnDate}&pickupTime=${pickupTime}&returnTime=${returnTime}`, { state: { pickupTimeTyped } });
   // One card per car class (cheapest partner) — same collapse as the Cars page.
   const popular = (offers && offers.length > 0 ? groupOffers(offers, partners).slice(0, 6) : null);
 
@@ -88,12 +101,9 @@ export default function Home() {
             <div className="search-grid">
               <div className="field">
                 <label htmlFor="home-pickup-date"><IconCalendar size={14} /> Pick-up date</label>
-                <input id="home-pickup-date" type="date" value={pickupDate} min={todayPlus(0)} onChange={(e) => setPickupDate(e.target.value)} />
+                <input id="home-pickup-date" type="date" value={pickupDate} min={todayPlus(0)} onChange={(e) => changePickupDate(e.target.value)} />
               </div>
-              <div className="field">
-                <label htmlFor="home-pickup-time">Pick-up time (Curaçao local time)</label>
-                <input id="home-pickup-time" type="time" value={pickupTime} onChange={(e) => setPickupTime(e.target.value)} />
-              </div>
+              <PickupTimeField id="home-pickup-time" date={pickupDate} time={pickupTime} onChange={changePickupTime} />
               <div className="field">
                 <label htmlFor="home-return-date"><IconCalendar size={14} /> Return date</label>
                 <input id="home-return-date" type="date" value={returnDate} min={pickupDate} onChange={(e) => setReturnDate(e.target.value)} />
